@@ -239,7 +239,8 @@ const CV=(k,x,y,w,h)=>`<image href="art/cv-${k}.webp" x="${x}" y="${y}" width="$
 const COVER={basket:CV('basket',630,531,420,275),hill:CV('hill',560,646,560,160),burrow:CV('burrow',580,657,520,149),log:CV('log',580,649,520,157),tree:CV('tree',490,-94,701,900),hay:CV('hay',580,631,520,175)};
 /* stages: H = friend height; mode up|side */
 const ST=WORLDS.t.ST;
-const mark=w=>[...w].map(c=>c==='ت'?`<b>${c}</b>`:esc(c)).join('');
+/* colour the ت but keep the word joined: zero-width joiners on both sides of the colour change (Safari breaks joining at element edges otherwise) */
+const mark=w=>{const ch=[...w],Z='\u200d';return ch.map((c,i)=>{if(c!=='ت')return esc(c);const b=i>0?Z:'',a=i<ch.length-1?Z:'';return `${b}<b>${b}${c}${a}</b>${a}`}).join('')};
 
 /* ---------------- sound & voice ---------------- */
 let ac=null,tts=null,CUR=null;
