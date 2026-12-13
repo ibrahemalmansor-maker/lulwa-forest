@@ -185,7 +185,7 @@ window.addEventListener('load',function(){setTimeout(function(){var m=document.g
 <script src="letters/t.js"></script>
 <script>
 window.MAINSTEP='started';
-{
+(()=>{
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const SK='lulwa-forest-v1';
@@ -500,7 +500,7 @@ $('reset').onclick=()=>{if($('reset').dataset.c){S.berries=0;S.done=[];S.reqs=[]
 window.MAINSTEP='before map';try{showB();drawMap();window.MAINSTEP='map done'}catch(e){window.MAINSTEP='map failed';dbg('drawMap failed: '+e.message+'\n'+String(e.stack||'').split('\n').slice(0,4).join('\n'))}
 if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
 if(window.claude&&window.claude.use){window.claude.use('tts').then(t=>{tts=t}).catch(()=>{})}
-}
+})();
 </script>
 </body>
 </html>
