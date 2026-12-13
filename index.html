@@ -174,15 +174,17 @@ textarea{width:100%;min-height:80px;font:16px monospace;border:2px solid #c9d8c9
 </div></div>
 
 <script>
-/* if anything fails on an older iPad, show it on screen so it can be photographed */
-(function(){var shown=0;function box(t){if(shown++>2)return;var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff3f3;color:#900;border:2px solid #c00;border-radius:12px;padding:10px;font:14px/1.4 system-ui;direction:ltr;text-align:left;white-space:pre-wrap';d.textContent=t+'\n'+navigator.userAgent;(document.body||document.documentElement).appendChild(d)}
-window.addEventListener('error',function(e){box('Error: '+e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+(e.target&&e.target.src?' (could not load '+e.target.src.split('/').pop()+')':''))},true);
-window.addEventListener('unhandledrejection',function(e){box('Promise: '+(e.reason&&e.reason.message||e.reason))});
-var i=new Image();i.onerror=function(){box('This browser cannot show WebP pictures (needs iPadOS 14 or newer).')};i.src='data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
-window.addEventListener('load',function(){setTimeout(function(){var m=document.getElementById('mapSvg');if(m&&!m.querySelector('image'))box('The map was not drawn.');else if(m&&m.getBoundingClientRect().height<50)box('The map has no height.')},1500)})})();
+/* if anything fails on the iPad, list it on screen so it can be photographed */
+window.DBG=[];(function(){var box=null;function add(t){DBG.push(t);if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#fff3f3;color:#900;border:2px solid #c00;border-radius:12px;padding:10px;font:15px/1.45 system-ui;direction:ltr;text-align:left;white-space:pre-wrap;max-height:90vh;overflow:auto';(document.body||document.documentElement).appendChild(box)}box.textContent=DBG.join('\n')}
+window.dbg=add;
+window.addEventListener('error',function(e){add('Error: '+(e.message||'')+' @'+((e.filename||'').split('/').pop())+':'+(e.lineno||'')+':'+(e.colno||'')+(e.error&&e.error.stack?'\n'+String(e.error.stack).split('\n').slice(0,3).join('\n'):'')+(e.target&&e.target.src?' (could not load '+e.target.src.split('/').pop()+')':''))},true);
+window.addEventListener('unhandledrejection',function(e){add('Promise: '+(e.reason&&e.reason.message||e.reason))});
+window.addEventListener('load',function(){setTimeout(function(){var m=document.getElementById('mapSvg');if(m&&!m.querySelector('image')){add('The map was not drawn. letters='+!!(window.WORLDS&&WORLDS.t)+' main='+(window.MAINSTEP||'never ran')+' svgKids='+m.childNodes.length);add(navigator.userAgent)}},1500)})})();
 </script>
+
 <script src="letters/t.js"></script>
 <script>
+window.MAINSTEP='started';
 {
 const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -495,7 +497,7 @@ $('copyBk').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.s
 $('restBk').onclick=()=>{try{const s=JSON.parse(decodeURIComponent(escape(atob($('bk').value.trim()))));if(typeof s.berries!=='number')throw 0;S=Object.assign(JSON.parse(JSON.stringify(DEF)),s);save();showB();renderParents();$('restBk').textContent='استُرجع ✓'}catch(e){$('restBk').textContent='الرمز غير صحيح'}};
 $('reset').onclick=()=>{if($('reset').dataset.c){S.berries=0;S.done=[];S.reqs=[];S.badge=false;save();showB();$('reset').textContent='تمّ المسح';delete $('reset').dataset.c;renderParents()}else{$('reset').dataset.c=1;$('reset').textContent='اضغطوا مرة ثانية للتأكيد'}};
 
-showB();drawMap();
+window.MAINSTEP='before map';try{showB();drawMap();window.MAINSTEP='map done'}catch(e){window.MAINSTEP='map failed';dbg('drawMap failed: '+e.message+'\n'+String(e.stack||'').split('\n').slice(0,4).join('\n'))}
 if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
 if(window.claude&&window.claude.use){window.claude.use('tts').then(t=>{tts=t}).catch(()=>{})}
 }
