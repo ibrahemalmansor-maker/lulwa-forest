@@ -198,7 +198,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------------- drawings (facing right, feet at 0,0) ---------------- */
 const eye=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#1d1d1d"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.35}" fill="#fff"/>`;
 /* Halai art (approved 2026-12-13), trimmed to the figure; feet at 0,0 */
-const AR={'lulwa-call':210,'lulwa-carry':295,'lulwa-cheer':288,'lulwa-knock':262,'lulwa-walk1':342,'lulwa-walk2':302,'lulwa-wave':211,'tala-eat':463,'tala-happy':409,'tamim-eat':441,'tamim-happy':501,'timo-eat':445,'timo-happy':455,'tita-eat':401,'tita-happy':446,'tmor-eat':284,'tmor-happy':409,'tota-eat':322,'tota-happy':405,lulwa:193,baba:215,hamoudi:447,'mama-hamoudi':232,mama:207,'lulwa-hamoudi':244,tota:307,tala:251,tmor:256,tita:410,timo:394,tamim:443};
+const AR={'baba-wave':247,'baba-clap':190,'mama-wave':276,'mama-cheer':252,'lulwa-call':210,'lulwa-carry':295,'lulwa-cheer':288,'lulwa-knock':262,'lulwa-walk1':342,'lulwa-walk2':302,'lulwa-wave':211,'tala-eat':463,'tala-happy':409,'tamim-eat':441,'tamim-happy':501,'timo-eat':445,'timo-happy':455,'tita-eat':401,'tita-happy':446,'tmor-eat':284,'tmor-happy':409,'tota-eat':322,'tota-happy':405,lulwa:193,baba:215,hamoudi:447,'mama-hamoudi':232,mama:207,'lulwa-hamoudi':244,tota:307,tala:251,tmor:256,tita:410,timo:394,tamim:443};
 function pic(k,h){const w=Math.round(h*AR[k]/600);return `<g class="br" style="animation-delay:-${(Math.random()*2.6).toFixed(2)}s"><image href="art/${k}.webp" x="${-w/2}" y="${-h}" width="${w}" height="${h}"/></g>`}
 const SVGNS='http://www.w3.org/2000/svg';
 function anim(el,c,ms){if(!el)return;el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c);if(ms)setTimeout(()=>el.classList.remove(c),ms)}
@@ -217,6 +217,7 @@ function toyTap(e){const t=e.target.closest('.toy');if(!t)return;audio();const p
   if(k==='bf'){sparks(p.x,p.y,10,['#ffd36b','#9fd3ff','#ff9bc4']);tone(1200,1800,.12,.08,'triangle');anim(t.nextElementSibling,'wig',1000)}
   else if(k==='fl'){anim(t.parentNode,'jump',1150);sparks(p.x,p.y,8,['#fff','#ffd36b','#ff9bc4']);tone(900,1300,.1,.08)}
   else if(k==='lul'){anim($('lulj'),'jump',1150);if($('lulp')&&!$('lulj').classList.contains('walk'))lpose('wave',1300);hearts(p.x,p.y-110,1);tone(600,900,.12,.1,'triangle')}
+  else if(k==='fam'){const w=t.dataset.w;if(Date.now()-famAt<1600)return;famAt=Date.now();famPose(w,'wave',1800,'m');anim(t.parentNode,'jump',1150);hearts(p.x,p.y-90,w==='mama'?2:1);famSay(w,'hello')}
   else if(k==='mlul'){anim(t.parentNode,'jump',1150);tone(600,900,.12,.1,'triangle')}
   else if(k==='fr'){anim($('fr').firstElementChild,'hop1',520);if($('frp'))fp('happy',900);if(CUR)cry(CUR);hearts(p.x,p.y-70,2);tone(800,1250,.12,.1,'triangle')}}
 const A={};
@@ -226,6 +227,23 @@ function setPose(g,p){if(!g)return;let hit=0;g.querySelectorAll('image').forEach
 for(const k in AN){const n=AN[k][0];A[k]=(full)=>full?stack([n,n+'-happy',n+'-eat'],AN[k][1],'frp'):pic(n,AN[k][1])}
 const LPOSE=['lulwa','lulwa-walk1','lulwa-walk2','lulwa-knock','lulwa-call','lulwa-carry','lulwa-cheer','lulwa-wave'];
 window.addEventListener('load',()=>{Object.keys(AR).concat(Object.values(FOODK).map(v=>v[0])).forEach(k=>{const i=new Image();i.src='art/'+k+'.webp'})});
+/* Baba and Mama: lines (recorded: audio/fam_<who>_<i>.mp3), poses, and where they speak */
+const FAMT={baba:['شاطرة يا لولو!','كفو يا بنتي!','برافو عليك يا لولو!','الله! صوتك حلو!','هلا والله بلولو!','أحبك يا لولو!'],
+            mama:['شاطرة يا قلبي!','برافو يا لولو!','يا عيني عليك!','ماما فخورة فيك!','حمودي مبسوط فيك!','هلا بحبيبتي!']};
+const FAMP={cheer:{baba:[0,1,2,3],mama:[0,1,2,3,4]},hello:{baba:[4,5,0],mama:[5,4,0]}};
+const FAMK={baba:['baba','baba-wave','baba-clap'],mama:['mama-hamoudi','mama-wave','mama-cheer']};
+let famLast={},famAt=0;
+function famLine(who,kind){const pool=FAMP[kind][who].filter(i=>i!==famLast[who]);const i=pool[Math.random()*pool.length|0];famLast[who]=i;return i}
+async function famSay(who,kind){const i=famLine(who,kind),t=FAMT[who][i];say(t);try{await playClip('fam_'+who+'_'+i)}catch(e){await ttsSpeak(t)}if($('say').textContent===t)say('')}
+function famPose(who,p,ms,pre){const g=$((pre||'')+who+'p');setPose(g,p);if(ms)setTimeout(()=>setPose($((pre||'')+who+'p'),'base'),ms)}
+async function famCheer(){if(!$('mbabap'))return;famPose('baba','clap',2600,'m');famPose('mama','cheer',2600,'m');anim($('mbaba'),'jump',1150);setTimeout(()=>anim($('mmama'),'jump',1150),250);hearts(345,600,3);chime();
+  await famSay('baba','cheer');await wait(200);famSay('mama','cheer')}
+let peekBusy=0;
+async function famPeek(who,my){const g=$('peek');if(!g||peekBusy)return;peekBusy=1;g.innerHTML=`<g transform="translate(90,800)"><g id="speek" class="fr" style="transform:translate(-260px,0px);transition:transform .5s cubic-bezier(.3,1.4,.5,1)">${stack(FAMK[who],who==='baba'?320:305,'s'+who+'p')}</g></g>`;
+  const w=$('speek');void w.getBoundingClientRect();w.style.transform='translate(0px,0px)';await wait(450);if(my!==tok){peekBusy=0;return}
+  famPose(who,who==='baba'?'clap':'cheer',0,'s');anim(w.firstElementChild,'jump',1150);hearts(90,470,2);await famSay(who,'cheer');
+  famPose(who,'wave',0,'s');await wait(500);w.style.transform='translate(-260px,0px)';await wait(500);peekBusy=0}
+let JUST=0;
 let lpT=0;function lpose(p,ms){clearTimeout(lpT);setPose($('lulp'),p);if(ms)lpT=setTimeout(()=>setPose($('lulp'),'base'),ms)}
 function fp(p,ms){setPose($('frp'),p);if(ms)setTimeout(()=>setPose($('frp'),'base'),ms)}
 function lulwa(talk,hold,full){return hold?pic('lulwa-hamoudi',245):full?stack(LPOSE,240,'lulp'):pic('lulwa',240)}
@@ -268,7 +286,7 @@ const SFX={cat:'sfx-tota',gazelle:'sfx-tala',rabbit:'sfx-tmor',squirrel:'sfx-tit
 async function sfx(k,v=.7){try{audio();if(!ac||!k)return;const b=await voBuf(k);const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=v;src.buffer=b;src.connect(g);g.connect(ac.destination);src.start()}catch(e){}}
 function cry(s,force){const t=Date.now();if(!force&&t-sfxAt<1500)return;sfxAt=t;sfx(SFX[s.an])}
 async function sayWord(w){const k=VO[w];if(k){try{await playClip(k);return}catch(e){}}return ttsSpeak(w,1)}
-function preloadVO(){if(!ac)return;Object.values(VO).concat(Object.values(LN),Object.values(SFX),['sfx-munch']).forEach(k=>voBuf(k).catch(()=>{}))}
+function preloadVO(){if(!ac)return;Object.values(VO).concat(Object.values(LN),Object.values(SFX),['sfx-munch'],[0,1,2,3,4,5].flatMap(i=>['fam_baba_'+i,'fam_mama_'+i])).forEach(k=>voBuf(k).catch(()=>{}))}
 /* ---------------- header & berries ---------------- */
 function showB(){$('bn').textContent=S.berries}
 function addB(n,from){S.berries+=n;save();showB();const b=$('berries');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');burst(from)}
@@ -288,6 +306,8 @@ function drawMap(){
   <g transform="translate(140,690)"><path d="M-70 -30h140l-14 70h-112z" fill="#c68b4e"/><path d="M-76 -30h152" stroke="#8a5a2b" stroke-width="12" stroke-linecap="round"/><path d="M-50 -30q50 -70 100 0" stroke="#8a5a2b" stroke-width="8" fill="none"/>
     ${ST.filter(x=>S.done.includes(x.id)).map((x,i)=>`<circle cx="${-48+i*19}" cy="-40" r="12" fill="${['#ffd36b','#ff7aa2','#ff9f43','#f3ead2','#7ec8e3','#e6b422'][i]}"/>`).join('')}
     <rect x="-86" y="44" width="172" height="40" rx="20" fill="#1f4d2b"/><text y="72" text-anchor="middle" font-size="22" fill="#fff" font-family="Baloo Bhaijaan 2,system-ui">هدايا حمودي ${ST.filter(x=>S.done.includes(x.id)).length}/6</text></g>
+  <g transform="translate(300,792)"><g id="mbaba" class="fr">${stack(FAMK.baba,190,'mbabap')}<rect class="toy" data-t="fam" data-w="baba" x="-45" y="-190" width="90" height="190" fill="transparent"/></g></g>
+  <g transform="translate(392,792)"><g id="mmama" class="fr">${stack(FAMK.mama,182,'mmamap')}<rect class="toy" data-t="fam" data-w="mama" x="-48" y="-182" width="96" height="182" fill="transparent"/></g></g>
   ${(()=>{const [x,y]=NODES[6],open=next<0;return `<g class="node tap ${open?'':'locked'}" data-i="6" transform="translate(${x},${y})">${open&&!S.badge?'<circle class="pulse" r="86" fill="none" stroke="#fff36b" stroke-width="10"/>':''}<circle r="72" fill="${S.badge?'#fff6d6':open?'#fff':'#c9d8c9'}" stroke="${S.badge?'#c2185b':'#2f6b3a'}" stroke-width="7"/><g transform="translate(6,6) scale(1.1)" ${open?'':'opacity=".3"'}>${baby()}</g><rect x="-62" y="62" width="124" height="40" rx="20" fill="${S.badge?'#c2185b':'#1f4d2b'}"/><text y="90" text-anchor="middle" font-size="24" fill="#fff" font-family="Baloo Bhaijaan 2,system-ui">حفلة حمودي</text></g>`})()}
   ${ST.map((s,i)=>{const [x,y]=NODES[i],done=S.done.includes(s.id),open=done||i===next,sc=s.H>220?.36:.44;
     return `<g class="node tap ${open?'':'locked'}" data-i="${i}" transform="translate(${x},${y})">
@@ -352,6 +372,7 @@ function buildStage(s){
   <g id="cover">${COVER[s.cover]}</g>
   <rect class="ring" id="cRing" x="${s.cover==='tree'?740:620}" y="${s.cover==='tree'?300:coverTop-40}" width="${s.cover==='tree'?200:440}" height="${s.cover==='tree'?420:230}" rx="40"/>
   <rect class="tap" id="cHit" x="${s.cover==='tree'?720:600}" y="${s.cover==='tree'?260:coverTop-60}" width="${s.cover==='tree'?240:480}" height="${s.cover==='tree'?500:800-coverTop+60}" fill="transparent"/>
+  <g id="peek"></g>
   <g id="foods"></g>
   <g id="fx" pointer-events="none"></g>
   </g>`;
@@ -408,9 +429,10 @@ async function play(i){
       plop();if(s.jump){sparks(510,690,12)}else{fp('eat',1250);sfx('sfx-munch',.8);anim(fr.firstElementChild,'munch',1250);sparks(510,690-s.H*.6,9,['#c68b4e','#e53935','#ffd36b'])}await wait(1250);hearts(510,660-s.H,2);fp('happy',1300);fr.classList.add('happy');anim($('lulj'),'jump',600);lpose('cheer',900);await wait(1300);fr.classList.remove('happy');if(my!==tok)return;if(!s.jump){await walkLul(0,600);if(my!==tok)return}
     }
     /* friend joins */
-    if(!S.done.includes(s.id))S.done.push(s.id);addB(5,$('fr'));chime();confetti(36);hearts(380,440,3);anim($('lulj'),'jump',1150);lpose('cheer',1400);fp('happy',1400);cry(s,1);$('fr').classList.add('happy');setTimeout(()=>{const f=$('fr');if(f)f.classList.remove('happy')},1400);
+    if(!S.done.includes(s.id))S.done.push(s.id);JUST=1;addB(5,$('fr'));chime();confetti(36);hearts(380,440,3);anim($('lulj'),'jump',1150);lpose('cheer',1400);fp('happy',1400);cry(s,1);$('fr').classList.add('happy');setTimeout(()=>{const f=$('fr');if(f)f.classList.remove('happy')},1400);
     say(s.praise);await speak(s.praise);if(my!==tok)return;
     const gl=`${s.name} ${s.f?'جابت':'جاب'} ${s.gift} لحمودي!`;say(gl);await speak(gl);if(my!==tok)return;
+    await famPeek(i%2?'baba':'mama',my);if(my!==tok)return;
     await wait(600);
     const n=ST.filter(x=>S.done.includes(x.id)).length;
     showMsg(`${s.name} ${s.f?'صارت صديقتك':'صار صديقك'}!`,`هدية لحمودي: ${s.gift}. سلّة حمودي فيها ${n} من 6. وعندك ${S.berries} حبّة توت.`,[['ارجعي للغابة','green',toMap],['متجر الهدايا','pink',()=>{toMap();openShop()}]]);
@@ -454,7 +476,7 @@ async function party(){
     showMsg('الأخت الكبيرة','لولوة شالت حمودي، وكل أصحاب الغابة صاروا أصحابها!',[['ارجعي للغابة','green',toMap]]);
   }catch(e){}
 }
-function toMap(){tok++;try{speechSynthesis.cancel()}catch(e){}try{cur&&cur.stop()}catch(e){}hand(null);card();say('');again(null);$('stage').classList.remove('on');$('map').classList.add('on');$('title').textContent='غابة لولوة';drawMap();hideMsg()}
+function toMap(){tok++;try{speechSynthesis.cancel()}catch(e){}try{cur&&cur.stop()}catch(e){}hand(null);card();say('');again(null);$('stage').classList.remove('on');$('map').classList.add('on');$('title').textContent='غابة لولوة';drawMap();hideMsg();if(JUST){JUST=0;setTimeout(()=>famCheer(),700)}}
 $('back').addEventListener('click',toMap);
 svg.addEventListener('click',toyTap);$('mapSvg').addEventListener('click',toyTap);
 
