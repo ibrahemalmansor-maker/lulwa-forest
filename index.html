@@ -97,7 +97,7 @@ textarea{width:100%;min-height:80px;font:16px monospace;border:2px solid #c9d8c9
 @keyframes sway{50%{transform:rotate(1.6deg)}}
 .bob{animation:bob 1.6s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-8px)}}
-.walk{animation:walk .3s ease-in-out infinite alternate}
+.walk{animation:walk .19s ease-in-out infinite alternate}
 @keyframes walk{to{transform:translateY(-12px) rotate(1.5deg)}}
 .jump{animation:jump .55s cubic-bezier(.3,0,.4,1) 2;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes jump{0%,100%{transform:none}20%{transform:scale(1.08,.9)}55%{transform:translateY(-60px) scale(.95,1.06)}85%{transform:scale(1.06,.94)}}
@@ -184,7 +184,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------------- drawings (facing right, feet at 0,0) ---------------- */
 const eye=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#1d1d1d"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.35}" fill="#fff"/>`;
 /* Halai art (approved 2026-12-13), trimmed to the figure; feet at 0,0 */
-const AR={lulwa:193,baba:215,hamoudi:447,'mama-hamoudi':232,mama:207,'lulwa-hamoudi':244,tota:307,tala:251,tmor:256,tita:410,timo:394,tamim:443};
+const AR={'lulwa-call':210,'lulwa-carry':295,'lulwa-cheer':288,'lulwa-knock':262,'lulwa-walk1':342,'lulwa-walk2':302,'lulwa-wave':211,'tala-eat':463,'tala-happy':409,'tamim-eat':441,'tamim-happy':501,'timo-eat':445,'timo-happy':455,'tita-eat':401,'tita-happy':446,'tmor-eat':284,'tmor-happy':409,'tota-eat':322,'tota-happy':405,lulwa:193,baba:215,hamoudi:447,'mama-hamoudi':232,mama:207,'lulwa-hamoudi':244,tota:307,tala:251,tmor:256,tita:410,timo:394,tamim:443};
 function pic(k,h){const w=Math.round(h*AR[k]/600);return `<g class="br" style="animation-delay:-${(Math.random()*2.6).toFixed(2)}s"><image href="art/${k}.webp" x="${-w/2}" y="${-h}" width="${w}" height="${h}"/></g>`}
 const SVGNS='http://www.w3.org/2000/svg';
 function anim(el,c,ms){if(!el)return;el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c);if(ms)setTimeout(()=>el.classList.remove(c),ms)}
@@ -202,23 +202,24 @@ function svgPt(el){const r=el.getBoundingClientRect(),sv=el.ownerSVGElement,p=sv
 function toyTap(e){const t=e.target.closest('.toy');if(!t)return;audio();const p=svgPt(t),k=t.dataset.t;
   if(k==='bf'){sparks(p.x,p.y,10,['#ffd36b','#9fd3ff','#ff9bc4']);tone(1200,1800,.12,.08,'triangle');anim(t.nextElementSibling,'wig',1000)}
   else if(k==='fl'){anim(t.parentNode,'jump',1150);sparks(p.x,p.y,8,['#fff','#ffd36b','#ff9bc4']);tone(900,1300,.1,.08)}
-  else if(k==='lul'){anim($('lulj'),'jump',1150);hearts(p.x,p.y-110,1);tone(600,900,.12,.1,'triangle')}
+  else if(k==='lul'){anim($('lulj'),'jump',1150);if($('lulp')&&!$('lulj').classList.contains('walk'))lpose('wave',1300);hearts(p.x,p.y-110,1);tone(600,900,.12,.1,'triangle')}
   else if(k==='mlul'){anim(t.parentNode,'jump',1150);tone(600,900,.12,.1,'triangle')}
-  else if(k==='fr'){anim($('fr').firstElementChild,'hop1',520);hearts(p.x,p.y-70,2);tone(800,1250,.12,.1,'triangle')}}
+  else if(k==='fr'){anim($('fr').firstElementChild,'hop1',520);if($('frp'))fp('happy',900);hearts(p.x,p.y-70,2);tone(800,1250,.12,.1,'triangle')}}
 const A={};
 const AN={cat:['tota',175],gazelle:['tala',245],rabbit:['tmor',225],squirrel:['tita',165],monkey:['timo',190],goat:['tamim',180]};
-for(const k in AN)A[k]=()=>pic(AN[k][0],AN[k][1]);
-function lulwa(talk,hold){return hold?pic('lulwa-hamoudi',245):pic('lulwa',240)}
+function stack(keys,h,id){const im=keys.map((k,i)=>{const w=Math.round(h*AR[k]/600);return `<image data-p="${k.split('-')[1]||'base'}" href="art/${k}.webp" x="${-w/2}" y="${-h}" width="${w}" height="${h}"${i?' style="display:none"':''}/>`}).join('');return `<g class="br" style="animation-delay:-${(Math.random()*2.6).toFixed(2)}s"><g class="pz"${id?` id="${id}"`:''}>${im}</g></g>`}
+function setPose(g,p){if(!g)return;let hit=0;g.querySelectorAll('image').forEach(im=>{const on=im.dataset.p===p;im.style.display=on?'':'none';hit|=on});if(!hit)g.querySelector('image').style.display=''}
+for(const k in AN){const n=AN[k][0];A[k]=(full)=>full?stack([n,n+'-happy',n+'-eat'],AN[k][1],'frp'):pic(n,AN[k][1])}
+const LPOSE=['lulwa','lulwa-walk1','lulwa-walk2','lulwa-knock','lulwa-call','lulwa-carry','lulwa-cheer','lulwa-wave'];
+window.addEventListener('load',()=>{Object.keys(AR).concat(Object.values(FOODK).map(v=>v[0])).forEach(k=>{const i=new Image();i.src='art/'+k+'.webp'})});
+let lpT=0;function lpose(p,ms){clearTimeout(lpT);setPose($('lulp'),p);if(ms)lpT=setTimeout(()=>setPose($('lulp'),'base'),ms)}
+function fp(p,ms){setPose($('frp'),p);if(ms)setTimeout(()=>setPose($('frp'),'base'),ms)}
+function lulwa(talk,hold,full){return hold?pic('lulwa-hamoudi',245):full?stack(LPOSE,240,'lulp'):pic('lulwa',240)}
 function baby(){return `<g transform="translate(0,40)">${pic('hamoudi',80)}</g>`}
 function baba(){return pic('baba',330)}
 function mama(b){return b?pic('mama-hamoudi',315):pic('mama',315)}
-const FOOD={
-'توت':`<g><circle cx="-10" cy="-8" r="13" fill="#7b1e57"/><circle cx="10" cy="-10" r="13" fill="#c2185b"/><circle cy="-26" r="13" fill="#9c1f5f"/><path d="M0 -38q4 -12 14 -14" stroke="#2f6b3a" stroke-width="4" fill="none"/></g>`,
-'تفاحة':`<g><path d="M0 -46q-34 -12 -34 20q0 28 34 26q34 2 34 -26q0 -32 -34 -20z" fill="#e53935"/><path d="M0 -46q2 -14 8 -18" stroke="#6b3f22" stroke-width="4"/><ellipse cx="12" cy="-58" rx="10" ry="5" fill="#43a047" transform="rotate(-20 12 -58)"/><ellipse cx="-14" cy="-28" rx="6" ry="10" fill="#ff8a80" opacity=".6"/></g>`,
-'تمر':`<g><ellipse cx="-12" cy="-14" rx="11" ry="18" fill="#8d4b1e" transform="rotate(-20 -12 -14)"/><ellipse cx="12" cy="-14" rx="11" ry="18" fill="#a0561f" transform="rotate(20 12 -14)"/><ellipse cx="0" cy="-30" rx="11" ry="17" fill="#7a3e16"/></g>`,
-'تين':`<g><path d="M0 -52q-8 4 -6 10q-26 10 -24 28q2 16 30 16q28 0 30 -16q2 -18 -24 -28q2 -6 -6 -10z" fill="#6a2c70"/><path d="M-12 -24q12 10 24 0" stroke="#b56fb9" stroke-width="3" fill="none"/></g>`,
-'تبن':`<g><path d="M-44 0q4 -40 44 -46q40 6 44 46z" fill="#e6c35c"/><path d="M-30 -6l-6 -30M-10 -4l-2 -40M10 -4l4 -40M30 -6l8 -30" stroke="#c9a23c" stroke-width="4"/></g>`
-};
+const FOODK={'توت':['food-tota',660],'تفاحة':['food-tmor',525],'تمر':['food-tita',814],'تين':['food-timo',664],'تبن':['food-tamim',881]};
+const FOOD={};for(const w in FOODK){const [k,ar]=FOODK[w];const h=ar>700?52:64,wd=Math.round(h*ar/600);FOOD[w]=`<image href="art/${k}.webp" x="${-wd/2}" y="${-h}" width="${wd}" height="${h}"/>`}
 /* covers: drawn in front of the hidden friend; cx 840 */
 const CV=(k,x,y,w,h)=>`<image href="art/cv-${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const COVER={basket:CV('basket',630,531,420,275),hill:CV('hill',560,646,560,160),burrow:CV('burrow',580,657,520,149),log:CV('log',580,649,520,157),tree:CV('tree',490,-94,701,900),hay:CV('hay',580,631,520,175)};
@@ -311,9 +312,9 @@ function buildStage(s){
   <image href="art/bg-stage.webp" width="1200" height="800" preserveAspectRatio="xMidYMid slice"/>
   ${[[120,730],[330,770],[540,745],[1100,770]].map(([x,y],j)=>`<g transform="translate(${x},${y})"><g>${[0,72,144,216,288].map(a=>`<ellipse rx="7" ry="12" cy="-11" fill="${['#fff','#ffd6e5','#fff3b0','#e3f0ff'][j]}" transform="rotate(${a})"/>`).join('')}<circle r="7" fill="#ffd36b"/><circle class="toy" data-t="fl" r="34" fill="transparent"/></g></g>`).join('')}
   ${BF(160,330,'#ffd36b','#ff9f43',3)}${BF(560,250,'#9fd3ff','#5b8def',10)}
-  <g transform="translate(250,700)"><g id="lulw" style="transform:translate(-420px,0px)"><g id="lulj"><g id="lul">${lulwa(0)}</g><rect class="toy" data-t="lul" x="-55" y="-245" width="110" height="245" fill="transparent"/></g>${WAVES}</g></g>
+  <g transform="translate(250,700)"><g id="lulw" style="transform:translate(-420px,0px)"><g id="lulj"><g id="lulf"><g id="lul">${lulwa(0,0,1)}</g></g><rect class="toy" data-t="lul" x="-55" y="-245" width="110" height="245" fill="transparent"/></g>${WAVES}</g></g>
   <g id="foods"></g>
-  <g transform="translate(840,690)"><g id="fr" class="fr" style="transform:${hid}"><g><g transform="${flip}">${A[s.an]()}</g><rect class="toy" data-t="fr" x="-75" y="-${s.H}" width="150" height="${s.H}" fill="transparent"/></g></g></g>
+  <g transform="translate(840,690)"><g id="fr" class="fr" style="transform:${hid}"><g><g transform="${flip}">${A[s.an](1)}</g><rect class="toy" data-t="fr" x="-75" y="-${s.H}" width="150" height="${s.H}" fill="transparent"/></g></g></g>
   <g id="cover">${COVER[s.cover]}</g>
   <rect class="ring" id="cRing" x="${s.cover==='tree'?740:620}" y="${s.cover==='tree'?300:coverTop-40}" width="${s.cover==='tree'?200:440}" height="${s.cover==='tree'?420:230}" rx="40"/>
   <rect class="tap" id="cHit" x="${s.cover==='tree'?720:600}" y="${s.cover==='tree'?260:coverTop-60}" width="${s.cover==='tree'?240:480}" height="${s.cover==='tree'?500:800-coverTop+60}" fill="transparent"/>
@@ -327,9 +328,11 @@ function friendTo(s,stepI,coverTop){
   if(up){const hidden=coverTop-(690-s.H)+30;const dy=[hidden,hidden-60,hidden-60-s.H*.4][stepI];fr.style.transform=`translate(0px,${dy}px)`}
   else{fr.style.transform=`translate(${[0,-70,-120][stepI]}px,0px)`}
 }
-function lulTalk(on){const l=$('lul');if(l)l.classList.toggle('talk',!!on);const w=$('waves');if(w)w.classList.toggle('on',!!on)}
+function lulTalk(on){const l=$('lul');if(l)l.classList.toggle('talk',!!on);if($('lulp'))setPose($('lulp'),on?'call':'base');const w=$('waves');if(w)w.classList.toggle('on',!!on)}
 function knockSnd(){audio();if(!ac)return;[0,180,360].forEach(t=>setTimeout(()=>tone(340,200,.07,.12,'triangle'),t))}
-async function walkLul(dx,ms){const w=$('lulw'),j=$('lulj');if(!w)return;j.classList.add('walk');w.style.transition=`transform ${ms}ms linear`;w.style.transform=`translate(${dx}px,0px)`;await wait(ms);j.classList.remove('walk')}
+async function walkLul(dx,ms,keep){const w=$('lulw'),j=$('lulj');if(!w)return;const from=+((w.style.transform.match(/-?[\d.]+/)||[0])[0]);const f=$('lulf');if(f)f.setAttribute('transform',dx<from?'scale(-1,1)':'');
+  let st=0;clearTimeout(lpT);const cyc=keep?null:setInterval(()=>{setPose($('lulp'),st++%2?'walk2':'walk1')},190);if(!keep)setPose($('lulp'),'walk1');
+  j.classList.add('walk');w.style.transition=`transform ${ms}ms linear`;w.style.transform=`translate(${dx}px,0px)`;await wait(ms);j.classList.remove('walk');if(cyc)clearInterval(cyc);if(f)f.setAttribute('transform','');if(!keep)setPose($('lulp'),'base')}
 async function modelWord(w,my){card(w);await sayWord(w);if(my!==tok)throw 0;lulTalk(1);again(()=>sayWord(w));await wait(S.quiet*1000);if(my!==tok)throw 0;lulTalk(0)}
 async function play(i){
   const my=++tok;const s=ST[i];
@@ -346,10 +349,10 @@ async function play(i){
       await tapOn($('cHit'),$('cRing'),'نادي'+(s.f?'ها':'ه')+': '+s.name,my);if(my!==tok)return;
       again(null);card();say('');
       await walkLul(s.cover==='tree'?470:300,900);if(my!==tok)return;
-      anim($('lulj'),'knock',700);knockSnd();await wait(300);plop();addB(1,$('cHit'));anim($('cover'),'wig',1000);leaves(840,s.cover==='tree'?190:coverTop+30);await wait(450);
+      lpose('knock',750);anim($('lulj'),'knock',700);knockSnd();await wait(300);plop();addB(1,$('cHit'));anim($('cover'),'wig',1000);leaves(840,s.cover==='tree'?190:coverTop+30);await wait(450);
       await walkLul(0,900);if(my!==tok)return;friendTo(s,k+1,coverTop);await wait(900);if(my!==tok)return;
     }
-    anim($('fr').firstElementChild,'reveal',700);chime();sparks(510,690-s.H/2,16);hearts(510,670-s.H,3);anim($('lulj'),'jump',1150);setTimeout(()=>{if(my===tok)$('fr').classList.add('happy')},700);say(s.out);await speak(s.out);if(my!==tok)return;
+    anim($('fr').firstElementChild,'reveal',700);chime();sparks(510,690-s.H/2,16);hearts(510,670-s.H,3);anim($('lulj'),'jump',1150);lpose('cheer',1300);fp('happy',2200);setTimeout(()=>{if(my===tok)$('fr').classList.add('happy')},700);say(s.out);await speak(s.out);if(my!==tok)return;
     await wait(600);$('fr').classList.remove('happy');
     /* second word twice */
     for(let k=0;k<2;k++){
@@ -361,15 +364,15 @@ async function play(i){
       await tapOn(target,s.jump?$('cRing'):target.querySelector('.ring'),'قولي: '+s.w2,my);if(my!==tok)return;
       again(null);card();say('');addB(1,target);
       const fr=$('fr');
-      if(s.jump){fr.style.transition='transform .45s ease-out';fr.style.transform='translate(-60px,-260px)';await wait(450);fr.style.transform='translate(160px,-40px)';await wait(450);fr.style.transform='translate(-330px,0px)';await wait(700);fr.style.transition=''}
-      else{await walkLul(110,550);if(my!==tok)return;
-        target.style.transition='transform .3s ease-out';target.style.transform='translate(372px,575px) scale(.75)';await wait(320);
-        target.style.transition='transform .4s linear';target.style.transform='translate(422px,575px) scale(.75)';await walkLul(160,400);if(my!==tok)return;
-        target.style.transition='transform .45s ease-in,opacity .45s';target.style.transform=`translate(505px,${690-s.H*.55}px) scale(.3)`;target.style.opacity=0;await wait(460)}
-      plop();if(s.jump){sparks(510,690,12)}else{anim(fr.firstElementChild,'munch',1250);sparks(510,690-s.H*.6,9,['#c68b4e','#e53935','#ffd36b'])}await wait(1250);hearts(510,660-s.H,2);fr.classList.add('happy');anim($('lulj'),'jump',600);await wait(1300);fr.classList.remove('happy');if(my!==tok)return;if(!s.jump){await walkLul(0,600);if(my!==tok)return}
+      if(s.jump){fp('eat',1600);fr.style.transition='transform .45s ease-out';fr.style.transform='translate(-60px,-260px)';await wait(450);fr.style.transform='translate(160px,-40px)';await wait(450);fr.style.transform='translate(-330px,0px)';await wait(700);fr.style.transition=''}
+      else{await walkLul(90,500);if(my!==tok)return;
+        target.style.transition='transform .3s ease-out';target.style.transform='translate(372px,592px) scale(.62)';lpose('carry');await wait(320);
+        target.style.transition='transform .4s linear';target.style.transform='translate(407px,592px) scale(.62)';await walkLul(125,400,1);if(my!==tok)return;
+        target.style.transition='transform .45s ease-in,opacity .45s';target.style.transform=`translate(505px,${690-s.H*.55}px) scale(.3)`;target.style.opacity=0;lpose('base');await wait(460)}
+      plop();if(s.jump){sparks(510,690,12)}else{fp('eat',1250);anim(fr.firstElementChild,'munch',1250);sparks(510,690-s.H*.6,9,['#c68b4e','#e53935','#ffd36b'])}await wait(1250);hearts(510,660-s.H,2);fp('happy',1300);fr.classList.add('happy');anim($('lulj'),'jump',600);lpose('cheer',900);await wait(1300);fr.classList.remove('happy');if(my!==tok)return;if(!s.jump){await walkLul(0,600);if(my!==tok)return}
     }
     /* friend joins */
-    if(!S.done.includes(s.id))S.done.push(s.id);addB(5,$('fr'));chime();confetti(36);hearts(380,440,3);anim($('lulj'),'jump',1150);$('fr').classList.add('happy');setTimeout(()=>{const f=$('fr');if(f)f.classList.remove('happy')},1400);
+    if(!S.done.includes(s.id))S.done.push(s.id);addB(5,$('fr'));chime();confetti(36);hearts(380,440,3);anim($('lulj'),'jump',1150);lpose('cheer',1400);fp('happy',1400);$('fr').classList.add('happy');setTimeout(()=>{const f=$('fr');if(f)f.classList.remove('happy')},1400);
     say(s.praise);await speak(s.praise);if(my!==tok)return;
     const gl=`${s.name} ${s.f?'جابت':'جاب'} ${s.gift} لحمودي!`;say(gl);await speak(gl);if(my!==tok)return;
     await wait(600);
