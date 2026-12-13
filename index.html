@@ -122,6 +122,8 @@ textarea{width:100%;min-height:80px;font:16px monospace;border:2px solid #c9d8c9
 @keyframes bfly{25%{transform:translate(260px,-70px)}50%{transform:translate(470px,30px)}75%{transform:translate(210px,90px)}}
 .bf .wg{animation:flap .17s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
 @keyframes flap{to{transform:scaleX(.25)}}
+.knock{animation:knock .22s ease-in-out 3;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes knock{50%{transform:rotate(5deg) translateX(8px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ring.on{opacity:1}}
 </style>
 </head>
@@ -326,6 +328,7 @@ function friendTo(s,stepI,coverTop){
   else{fr.style.transform=`translate(${[0,-70,-120][stepI]}px,0px)`}
 }
 function lulTalk(on){const l=$('lul');if(l)l.classList.toggle('talk',!!on);const w=$('waves');if(w)w.classList.toggle('on',!!on)}
+function knockSnd(){audio();if(!ac)return;[0,180,360].forEach(t=>setTimeout(()=>tone(340,200,.07,.12,'triangle'),t))}
 async function walkLul(dx,ms){const w=$('lulw'),j=$('lulj');if(!w)return;j.classList.add('walk');w.style.transition=`transform ${ms}ms linear`;w.style.transform=`translate(${dx}px,0px)`;await wait(ms);j.classList.remove('walk')}
 async function modelWord(w,my){card(w);await sayWord(w);if(my!==tok)throw 0;lulTalk(1);again(()=>sayWord(w));await wait(S.quiet*1000);if(my!==tok)throw 0;lulTalk(0)}
 async function play(i){
@@ -341,7 +344,10 @@ async function play(i){
       await modelWord(s.name,my);
       {const tp=TP[s.id][0];say(tp);if(k===0)speak(tp)}
       await tapOn($('cHit'),$('cRing'),'نادي'+(s.f?'ها':'ه')+': '+s.name,my);if(my!==tok)return;
-      again(null);card();say('');plop();addB(1,$('cHit'));anim($('cover'),'wig',1000);leaves(840,s.cover==='tree'?190:coverTop+30);friendTo(s,k+1,coverTop);await wait(900);if(my!==tok)return;
+      again(null);card();say('');
+      await walkLul(s.cover==='tree'?470:300,900);if(my!==tok)return;
+      anim($('lulj'),'knock',700);knockSnd();await wait(300);plop();addB(1,$('cHit'));anim($('cover'),'wig',1000);leaves(840,s.cover==='tree'?190:coverTop+30);await wait(450);
+      await walkLul(0,900);if(my!==tok)return;friendTo(s,k+1,coverTop);await wait(900);if(my!==tok)return;
     }
     anim($('fr').firstElementChild,'reveal',700);chime();sparks(510,690-s.H/2,16);hearts(510,670-s.H,3);anim($('lulj'),'jump',1150);setTimeout(()=>{if(my===tok)$('fr').classList.add('happy')},700);say(s.out);await speak(s.out);if(my!==tok)return;
     await wait(600);$('fr').classList.remove('happy');
@@ -356,8 +362,11 @@ async function play(i){
       again(null);card();say('');addB(1,target);
       const fr=$('fr');
       if(s.jump){fr.style.transition='transform .45s ease-out';fr.style.transform='translate(-60px,-260px)';await wait(450);fr.style.transform='translate(160px,-40px)';await wait(450);fr.style.transform='translate(-330px,0px)';await wait(700);fr.style.transition=''}
-      else{target.style.transform='translate(560px,640px) scale(.3)';target.style.opacity=0;await wait(700)}
-      plop();if(s.jump){sparks(510,690,12)}else{anim(fr.firstElementChild,'munch',1250);sparks(510,690-s.H*.6,9,['#c68b4e','#e53935','#ffd36b'])}await wait(1250);hearts(510,660-s.H,2);fr.classList.add('happy');anim($('lulj'),'jump',600);await wait(1300);fr.classList.remove('happy');if(my!==tok)return;
+      else{await walkLul(110,550);if(my!==tok)return;
+        target.style.transition='transform .3s ease-out';target.style.transform='translate(372px,575px) scale(.75)';await wait(320);
+        target.style.transition='transform .4s linear';target.style.transform='translate(422px,575px) scale(.75)';await walkLul(160,400);if(my!==tok)return;
+        target.style.transition='transform .45s ease-in,opacity .45s';target.style.transform=`translate(505px,${690-s.H*.55}px) scale(.3)`;target.style.opacity=0;await wait(460)}
+      plop();if(s.jump){sparks(510,690,12)}else{anim(fr.firstElementChild,'munch',1250);sparks(510,690-s.H*.6,9,['#c68b4e','#e53935','#ffd36b'])}await wait(1250);hearts(510,660-s.H,2);fr.classList.add('happy');anim($('lulj'),'jump',600);await wait(1300);fr.classList.remove('happy');if(my!==tok)return;if(!s.jump){await walkLul(0,600);if(my!==tok)return}
     }
     /* friend joins */
     if(!S.done.includes(s.id))S.done.push(s.id);addB(5,$('fr'));chime();confetti(36);hearts(380,440,3);anim($('lulj'),'jump',1150);$('fr').classList.add('happy');setTimeout(()=>{const f=$('fr');if(f)f.classList.remove('happy')},1400);
