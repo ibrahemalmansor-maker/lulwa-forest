@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>غابة لولوة</title>
+<meta name="claude:search" content="لعبة نطق عربية للأطفال في غابة: خريطة مراحل، في كل مرحلة صديق حيوان مختبئ تناديه الطفلة باسمه الذي يبدأ بحرف التاء فيخرج، ثم تطعمه. تجمع حبات توت تستبدلها بهدايا يحددها الأهل، وفيها وضع للأهل. تشبه ألعاب التخاطب وتدريب النطق على الآيباد.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="غابة لولوة">
+<meta name="theme-color" content="#2f6b3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--deep:#1f4d2b;--leaf:#2f6b3a;--sun:#ffd36b;--berry:#c2185b;--ink:#1d2b1f;--card:#fffdf6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:#9fd98b;color:var(--ink);font:19px/1.45 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.scr{position:fixed;inset:0;display:none}
+.scr.on{display:block}
+svg.full{position:absolute;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;top:0;inset-inline:0;z-index:3;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 8px;pointer-events:none}
+header>*{pointer-events:auto}
+#title{font-size:clamp(28px,4.2vw,42px);font-weight:800;color:#fff;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.18);flex:1;margin:0}
+.pill{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:4px 16px 6px;font-weight:800;font-size:24px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.pill svg{width:28px;height:28px}
+#berries.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.25)}}
+button{font:inherit;cursor:pointer}
+.round{width:60px;height:60px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.15);color:var(--deep)}
+.round svg{width:34px;height:34px}
+.big{min-height:64px;border:0;border-radius:24px;padding:6px 26px 10px;font-weight:800;font-size:26px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.big:active,.round:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.tap{cursor:pointer}
+/* stage */
+#card{position:fixed;z-index:3;top:clamp(78px,12vh,120px);left:50%;transform:translateX(-50%) scale(.7);background:var(--card);border:6px solid var(--sun);border-radius:30px;padding:0 40px 4px;font-size:clamp(84px,14vw,132px);font-weight:800;line-height:1.2;opacity:0;transition:.35s cubic-bezier(.3,1.5,.5,1);box-shadow:0 8px 0 rgba(0,0,0,.15);white-space:nowrap}
+#card.on{opacity:1;transform:translateX(-50%) scale(1)}
+#card b{color:var(--berry)}
+#card.star{border-color:var(--berry)}
+#say{position:fixed;z-index:3;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(20,45,26,.86);color:#fff;border-radius:22px;padding:8px 24px 10px;font-size:clamp(20px,2.8vw,26px);font-weight:800;max-width:calc(100% - 120px);text-align:center;transition:opacity .3s}
+#say:empty{opacity:0}
+#hand{position:fixed;z-index:4;width:70px;height:70px;pointer-events:none;display:none;transform:translate(-20%,-10%)}
+#hand.on{display:block;animation:poke 1s ease-in-out infinite}
+@keyframes poke{50%{transform:translate(-20%,-10%) translate(-10px,-14px)}}
+#back{position:fixed;z-index:3;bottom:max(16px,env(safe-area-inset-bottom));left:14px}
+#again{position:fixed;z-index:3;bottom:max(16px,env(safe-area-inset-bottom));right:14px;background:var(--sun);display:none}
+#again.on{display:grid}
+.ring{fill:none;stroke:#fff36b;stroke-width:9;opacity:0;pointer-events:none}
+.ring.on{animation:ring 1.1s ease-in-out infinite}
+@keyframes ring{50%{opacity:1}}
+#lul.talk{animation:talkbob .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes talkbob{to{transform:scale(1.025,.975)}}
+.fr{transition:transform .9s cubic-bezier(.35,1.3,.5,1)}
+.fr.happy>g{animation:hop .45s ease-in-out 3}
+@keyframes hop{50%{transform:translateY(-34px)}}
+.food{transition:transform .7s ease-in,opacity .4s}
+.burst{position:fixed;inset:0;z-index:5;pointer-events:none}
+.burst i{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--berry);animation:fly 1s ease-out forwards}
+.burst i:nth-child(3n){background:var(--sun)}
+@keyframes fly{to{transform:translate(var(--x),var(--y));opacity:0}}
+/* map */
+.node text{font-weight:800}
+.node.locked{opacity:.75}
+.node .pulse{animation:ring 1.4s ease-in-out infinite;opacity:0}
+/* shop & parents */
+.sheetWrap{position:fixed;inset:0;z-index:6;background:rgba(15,40,22,.55);display:none;place-items:center;padding:14px}
+.sheetWrap.on{display:grid}
+.sheet{background:var(--card);border-radius:30px;padding:20px 20px 24px;width:min(760px,100%);max-height:100%;overflow:auto}
+.sheet h2{margin:0 0 6px;font-size:clamp(30px,4vw,40px);line-height:1.1}
+.sheet p{margin:0 0 12px;color:#4d5a50;font-size:18px}
+.gifts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.gift{background:#fff;border-radius:22px;padding:14px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.08);display:grid;gap:6px}
+.gift h3{margin:0;font-size:24px;line-height:1.2}
+.gift .cost{font-weight:800;color:var(--berry);font-size:22px}
+.gift button{min-height:52px;border:0;border-radius:18px;font-weight:800;font-size:21px;background:var(--leaf);color:#fff}
+.gift button[disabled]{background:#cfd8cf;color:#55615a;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row input{font:600 18px inherit;padding:8px 12px;border:2px solid #c9d8c9;border-radius:14px;background:#fff;min-height:48px}
+.row input.n{flex:1;min-width:140px}.row input.p{width:90px;text-align:center}
+.sec{border-top:2px solid #e6ede4;margin-top:14px;padding-top:12px}
+.sec h3{margin:0 0 6px;font-size:24px}
+.chip{border:2px solid #c9d8c9;background:#fff;border-radius:999px;min-height:48px;padding:4px 18px;font-weight:800;font-size:19px}
+.chip[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.del{border:0;background:#fde4ea;color:#9b1747;border-radius:14px;min-height:48px;padding:0 14px;font-weight:800}
+.req{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border-radius:16px;padding:8px 12px;margin-bottom:6px}
+.req.done{opacity:.55}
+textarea{width:100%;min-height:80px;font:16px monospace;border:2px solid #c9d8c9;border-radius:14px;padding:8px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.acts .big{flex:1}
+.green{background:var(--leaf);color:#fff}.light{background:#e8efe6;color:var(--deep)}.pink{background:var(--berry);color:#fff}
+.note{font-size:15px;color:#5f6b62}
+/* life & juice */
+.br{animation:breathe 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:scale(1.012,1.03)}}
+.sway{animation:sway 5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes sway{50%{transform:rotate(1.6deg)}}
+.bob{animation:bob 1.6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px)}}
+.walk{animation:walk .3s ease-in-out infinite alternate}
+@keyframes walk{to{transform:translateY(-12px) rotate(1.5deg)}}
+.jump{animation:jump .55s cubic-bezier(.3,0,.4,1) 2;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes jump{0%,100%{transform:none}20%{transform:scale(1.08,.9)}55%{transform:translateY(-60px) scale(.95,1.06)}85%{transform:scale(1.06,.94)}}
+.wig{animation:wig .5s ease-in-out 2;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wig{25%{transform:rotate(-2.5deg)}75%{transform:rotate(2.5deg)}}
+.reveal{animation:reveal .65s cubic-bezier(.3,1.6,.5,1);transform-box:fill-box;transform-origin:50% 100%}
+@keyframes reveal{0%{transform:scale(.75,1.25)}45%{transform:scale(1.18,.84)}100%{transform:none}}
+.hop1{animation:hop .5s ease-in-out}
+.munch{animation:munch .2s ease-in-out 6;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes munch{50%{transform:scale(1.05,.94)}}
+.spk,.hrt,.cf{transform-box:fill-box;transform-origin:center}
+.spk{animation:spk .9s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.hrt{animation:hrt 1.8s ease-out forwards;opacity:0}
+@keyframes hrt{15%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:translateY(-150px)}}
+.cf{animation:cf 2.6s ease-in forwards}
+@keyframes cf{to{transform:translate(var(--dx),880px) rotate(var(--r))}}
+#waves{opacity:0;transition:opacity .2s}#waves.on{opacity:1}
+.wv{animation:wv 1s ease-out infinite;opacity:0}
+@keyframes wv{0%{opacity:0;transform:translateX(-10px)}40%{opacity:1}100%{opacity:0;transform:translateX(26px)}}
+.bf{animation:bfly 16s ease-in-out infinite}
+@keyframes bfly{25%{transform:translate(260px,-70px)}50%{transform:translate(470px,30px)}75%{transform:translate(210px,90px)}}
+.bf .wg{animation:flap .17s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes flap{to{transform:scaleX(.25)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.ring.on{opacity:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">غابة لولوة</h1>
+  <div class="pill" id="berries" aria-live="polite"><svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="5" fill="#c2185b"/><circle cx="15" cy="15" r="5" fill="#7b1e57"/><circle cx="12" cy="9" r="5" fill="#e0336f"/><path d="M12 4q2-3 5-3" stroke="#2f6b3a" stroke-width="2" fill="none"/></svg><span id="bn">0</span></div>
+  <button class="round" id="shopBtn" aria-label="متجر الهدايا"><svg viewBox="0 0 24 24"><path fill="#c2185b" d="M20 7h-2.2A3 3 0 0 0 12 4.8 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1zM9 7a1 1 0 1 1 1-1v1zm5 0V6a1 1 0 1 1 1 1zM4 13v7a1 1 0 0 0 1 1h6v-8zm9 8h6a1 1 0 0 0 1-1v-7h-7z"/></svg></button>
+</header>
+
+<section id="map" class="scr on"><svg class="full" id="mapSvg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-label="خريطة الغابة"></svg></section>
+
+<section id="stage" class="scr"><svg class="full" id="stSvg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet" aria-label="مرحلة"></svg>
+  <button class="round" id="back" aria-label="رجوع للخريطة"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M10 19 3 12l7-7v4h4a7 7 0 0 1 7 7v3a7 7 0 0 0-7-5h-4z"/></svg></button>
+  <button class="round" id="again" aria-label="اسمعي الكلمة مرة ثانية"><svg viewBox="0 0 24 24"><path fill="#5a3b00" d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
+</section>
+<div id="card"></div>
+<div id="say"></div>
+<svg id="hand" viewBox="0 0 64 64" aria-hidden="true"><path d="M26 6a5 5 0 0 1 5 5v18l3-1a5 5 0 0 1 4 1l2-1a5 5 0 0 1 5 2l2-1a5 5 0 0 1 6 4v12c0 9-7 16-16 16h-4a16 16 0 0 1-13-7L9 40a5 5 0 0 1 7-6l5 4V11a5 5 0 0 1 5-5z" fill="#fff" stroke="#1d2b1f" stroke-width="3"/></svg>
+<div class="burst" id="burst"></div>
+
+<div class="sheetWrap" id="shop" role="dialog" aria-label="متجر الهدايا"><div class="sheet">
+  <h2>متجر الهدايا</h2><p id="shopSub">اختاري هدية بحبّات التوت، وبابا وماما يجيبونها لك.</p>
+  <div class="gifts" id="giftList"></div>
+  <div class="acts"><button class="big light" id="shopClose">رجوع للغابة</button></div>
+</div></div>
+
+<div class="sheetWrap" id="msg" role="dialog"><div class="sheet" style="text-align:center;width:min(520px,100%)">
+  <h2 id="msgT"></h2><p id="msgP" style="font-size:22px"></p>
+  <div class="acts" id="msgA"></div>
+</div></div>
+
+<div class="sheetWrap" id="parents" role="dialog" aria-label="وضع الأهل"><div class="sheet">
+  <h2>وضع الأهل</h2>
+  <p>يُفتح بضغطة طويلة على عنوان «غابة لولوة». وأثناء اللعب: ضغطة طويلة على بطاقة الكلمة تعطي لولوة 3 حبّات «نطق جميل» حين تنطقها نطقاً حسناً.</p>
+  <div class="sec"><h3>طلبات لولوة</h3><div id="reqList"></div></div>
+  <div class="sec"><h3>الهدايا وأسعارها</h3><p class="note">الهدايا الموجودة أمثلة، غيّروها كما تريدون.</p><div id="giftEdit"></div><button class="chip" id="addGift">+ هدية جديدة</button></div>
+  <div class="sec"><h3>وقت الصمت بعد الكلمة</h3><div class="row" id="quietRow"></div></div>
+  <div class="sec"><h3>نسخة احتياطية</h3><p class="note">التقدّم والحبّات محفوظة في هذا الجهاز فقط. انسخوا الرمز واحفظوه، والصقوه هنا لاسترجاعه.</p>
+    <div class="row"><button class="chip" id="copyBk">انسخ الرمز</button><button class="chip" id="restBk">استرجع من الرمز الملصق</button></div>
+    <textarea id="bk" aria-label="رمز النسخة الاحتياطية"></textarea></div>
+  <div class="sec"><h3>البدء من جديد</h3><button class="del" id="reset">امسح التقدّم والحبّات</button></div>
+  <div class="acts"><button class="big green" id="pSave">حفظ وإغلاق</button></div>
+</div></div>
+
+<script src="letters/t.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const SK='lulwa-forest-v1';
+const DEF={berries:0,done:[],badge:false,quiet:5,gifts:[{n:'آيسكريم',p:30},{n:'قصة جديدة',p:50},{n:'رسم وتلوين مع ماما',p:40},{n:'نزهة في الحديقة',p:120}],reqs:[]};
+let S=JSON.parse(JSON.stringify(DEF));
+try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s&&typeof s.berries==='number')S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------------- drawings (facing right, feet at 0,0) ---------------- */
+const eye=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#1d1d1d"/><circle cx="${x+r*.35}" cy="${y-r*.35}" r="${r*.35}" fill="#fff"/>`;
+/* Halai art (approved 2026-12-13), trimmed to the figure; feet at 0,0 */
+const AR={lulwa:193,baba:215,hamoudi:447,'mama-hamoudi':232,mama:207,'lulwa-hamoudi':244,tota:307,tala:251,tmor:256,tita:410,timo:394,tamim:443};
+function pic(k,h){const w=Math.round(h*AR[k]/600);return `<g class="br" style="animation-delay:-${(Math.random()*2.6).toFixed(2)}s"><image href="art/${k}.webp" x="${-w/2}" y="${-h}" width="${w}" height="${h}"/></g>`}
+const SVGNS='http://www.w3.org/2000/svg';
+function anim(el,c,ms){if(!el)return;el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c);if(ms)setTimeout(()=>el.classList.remove(c),ms)}
+function fx(h,ms){const g=document.getElementById($('map').classList.contains('on')?'mfx':'fx');if(!g)return;const t=document.createElementNS(SVGNS,'g');t.innerHTML=h;g.appendChild(t);setTimeout(()=>t.remove(),ms||1800)}
+function sparks(x,y,n,cols){n=n||12;cols=cols||['#ffd36b','#fff36b','#ff7aa2'];let h='';for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.4,d=70+Math.random()*70;h+=`<circle class="spk" cx="${x}" cy="${y}" r="${6+Math.random()*6|0}" fill="${cols[i%cols.length]}" style="--x:${Math.cos(a)*d|0}px;--y:${Math.sin(a)*d|0}px"/>`}fx(h,1100)}
+function leaves(x,y){sparks(x,y,10,['#3a9147','#7cc96a','#a5d86a'])}
+function hearts(x,y,n){n=n||3;let h='';for(let i=0;i<n;i++)h+=`<g transform="translate(${x+(i-(n-1)/2)*44},${y})"><path class="hrt" style="animation-delay:${i*180}ms" d="M0 10C-22 -6 -17 -27 0 -17C17 -27 22 -6 0 10Z" fill="#ff5f8f"/></g>`;fx(h,2400)}
+function confetti(n){n=n||40;const C=['#ffd36b','#ff7aa2','#7ec8e3','#8bd17c','#c2185b'];let h='';for(let i=0;i<n;i++)h+=`<rect class="cf" x="${Math.random()*1200|0}" y="-30" width="14" height="22" rx="3" fill="${C[i%5]}" style="--dx:${(Math.random()-.5)*200|0}px;--r:${Math.random()*720-360|0}deg;animation-delay:${Math.random()*600|0}ms;animation-duration:${(2+Math.random()*1.2).toFixed(2)}s"/>`;fx(h,4200)}
+const BF=(x,y,c1,c2,d)=>`<g transform="translate(${x},${y})"><g class="bf" style="animation-delay:-${d}s"><circle class="toy" data-t="bf" r="40" fill="transparent"/><g class="wg"><ellipse cx="-10" cy="-5" rx="11" ry="14" fill="${c1}"/><ellipse cx="10" cy="-5" rx="11" ry="14" fill="${c1}"/><ellipse cx="-7" cy="10" rx="7" ry="8" fill="${c2}"/><ellipse cx="7" cy="10" rx="7" ry="8" fill="${c2}"/></g><rect x="-2.5" y="-13" width="5" height="28" rx="2.5" fill="#3b2a1a"/></g></g>`;
+const WAVES=`<g id="waves" transform="translate(34,-196)">${[0,1,2].map(i=>`<path class="wv" style="animation-delay:${i*.25}s" d="M${14+i*20} -20q14 20 0 40" stroke="#c2185b" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
+const TP=WORLDS.t.TP;
+const TP_SPOT='اضغطي على المكان اللي يلمع',TP_ARMS='اضغطي على يدين لولو وشيلي حمودي';
+function svgPt(el){const r=el.getBoundingClientRect(),sv=el.ownerSVGElement,p=sv.createSVGPoint();p.x=r.left+r.width/2;p.y=r.top+r.height/2;return p.matrixTransform(sv.getScreenCTM().inverse())}
+/* free-play toys: no berries, just fun */
+function toyTap(e){const t=e.target.closest('.toy');if(!t)return;audio();const p=svgPt(t),k=t.dataset.t;
+  if(k==='bf'){sparks(p.x,p.y,10,['#ffd36b','#9fd3ff','#ff9bc4']);tone(1200,1800,.12,.08,'triangle');anim(t.nextElementSibling,'wig',1000)}
+  else if(k==='fl'){anim(t.parentNode,'jump',1150);sparks(p.x,p.y,8,['#fff','#ffd36b','#ff9bc4']);tone(900,1300,.1,.08)}
+  else if(k==='lul'){anim($('lulj'),'jump',1150);hearts(p.x,p.y-110,1);tone(600,900,.12,.1,'triangle')}
+  else if(k==='mlul'){anim(t.parentNode,'jump',1150);tone(600,900,.12,.1,'triangle')}
+  else if(k==='fr'){anim($('fr').firstElementChild,'hop1',520);hearts(p.x,p.y-70,2);tone(800,1250,.12,.1,'triangle')}}
+const A={};
+const AN={cat:['tota',175],gazelle:['tala',245],rabbit:['tmor',225],squirrel:['tita',165],monkey:['timo',190],goat:['tamim',180]};
+for(const k in AN)A[k]=()=>pic(AN[k][0],AN[k][1]);
+function lulwa(talk,hold){return hold?pic('lulwa-hamoudi',245):pic('lulwa',240)}
+function baby(){return `<g transform="translate(0,40)">${pic('hamoudi',80)}</g>`}
+function baba(){return pic('baba',330)}
+function mama(b){return b?pic('mama-hamoudi',315):pic('mama',315)}
+const FOOD={
+'توت':`<g><circle cx="-10" cy="-8" r="13" fill="#7b1e57"/><circle cx="10" cy="-10" r="13" fill="#c2185b"/><circle cy="-26" r="13" fill="#9c1f5f"/><path d="M0 -38q4 -12 14 -14" stroke="#2f6b3a" stroke-width="4" fill="none"/></g>`,
+'تفاحة':`<g><path d="M0 -46q-34 -12 -34 20q0 28 34 26q34 2 34 -26q0 -32 -34 -20z" fill="#e53935"/><path d="M0 -46q2 -14 8 -18" stroke="#6b3f22" stroke-width="4"/><ellipse cx="12" cy="-58" rx="10" ry="5" fill="#43a047" transform="rotate(-20 12 -58)"/><ellipse cx="-14" cy="-28" rx="6" ry="10" fill="#ff8a80" opacity=".6"/></g>`,
+'تمر':`<g><ellipse cx="-12" cy="-14" rx="11" ry="18" fill="#8d4b1e" transform="rotate(-20 -12 -14)"/><ellipse cx="12" cy="-14" rx="11" ry="18" fill="#a0561f" transform="rotate(20 12 -14)"/><ellipse cx="0" cy="-30" rx="11" ry="17" fill="#7a3e16"/></g>`,
+'تين':`<g><path d="M0 -52q-8 4 -6 10q-26 10 -24 28q2 16 30 16q28 0 30 -16q2 -18 -24 -28q2 -6 -6 -10z" fill="#6a2c70"/><path d="M-12 -24q12 10 24 0" stroke="#b56fb9" stroke-width="3" fill="none"/></g>`,
+'تبن':`<g><path d="M-44 0q4 -40 44 -46q40 6 44 46z" fill="#e6c35c"/><path d="M-30 -6l-6 -30M-10 -4l-2 -40M10 -4l4 -40M30 -6l8 -30" stroke="#c9a23c" stroke-width="4"/></g>`
+};
+/* covers: drawn in front of the hidden friend; cx 840 */
+const COVER={
+basket:`<g><path d="M640 640h400l-34 160H674z" fill="#c68b4e"/>${Array.from({length:4},(_,i)=>`<path d="M${650+i*4} ${680+i*32}h${380-i*8}" stroke="#a8713d" stroke-width="7"/>`).join('')}${Array.from({length:9},(_,i)=>`<path d="M${690+i*38} 645l${(i-4)*3} 150" stroke="#a8713d" stroke-width="5"/>`).join('')}<path d="M630 640h420" stroke="#8a5a2b" stroke-width="20" stroke-linecap="round"/><path d="M700 640q140 -150 280 0" stroke="#8a5a2b" stroke-width="12" fill="none"/></g>`,
+hill:`<path d="M600 800L630 660Q840 470 1050 660L1080 800Z" fill="#5fae4f"/><path d="M700 600Q840 520 980 600" stroke="#7cc96a" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="760" cy="640" r="7" fill="#fff"/><circle cx="930" cy="660" r="7" fill="#ffd36b"/>`,
+bush:`<g><ellipse cx="840" cy="720" rx="230" ry="120" fill="#2f7d3a"/><ellipse cx="740" cy="650" rx="110" ry="90" fill="#3a9147"/><ellipse cx="940" cy="650" rx="110" ry="90" fill="#3a9147"/><ellipse cx="840" cy="610" rx="110" ry="80" fill="#46a353"/><rect x="600" y="720" width="480" height="80" fill="#2f7d3a"/>${[[740,640],[790,600],[900,620],[960,670],[840,660],[700,700],[990,720]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="12" fill="${i%2?'#7b1e57':'#c2185b'}"/>`).join('')}</g>`,
+burrow:`<g><path d="M620 800Q640 610 840 600Q1040 610 1060 800Z" fill="#8d6e4a"/><ellipse cx="840" cy="700" rx="110" ry="34" fill="#3b2a1a"/><path d="M620 800Q700 720 730 712M1060 800Q980 720 950 712" stroke="#7a5d3c" stroke-width="10" fill="none"/><path d="M640 800h400v-30q-200 30 -400 0z" fill="#8d6e4a"/></g>`,
+log:`<g><rect x="610" y="620" width="460" height="180" rx="40" fill="#8a5a3b"/><path d="M630 660h420M640 710h400" stroke="#6b4329" stroke-width="6"/><ellipse cx="1070" cy="710" rx="40" ry="90" fill="#c99a6b"/><ellipse cx="1070" cy="710" rx="22" ry="56" fill="#a87a4e"/><path d="M700 620q10 -30 30 -36M960 620q4 -24 22 -30" stroke="#3a9147" stroke-width="8" fill="none" stroke-linecap="round"/></g>`,
+tree:`<g><rect x="770" y="120" width="140" height="700" fill="#7a4f2f"/><path d="M800 200q10 200 -6 400M880 260q-8 180 6 360" stroke="#5e3b22" stroke-width="7" fill="none"/><ellipse cx="840" cy="110" rx="260" ry="150" fill="#2f7d3a"/><ellipse cx="700" cy="170" rx="130" ry="80" fill="#3a9147"/><ellipse cx="980" cy="170" rx="130" ry="80" fill="#3a9147"/>${[[720,150],[860,90],[990,160],[800,190],[930,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14" fill="#6a2c70"/>`).join('')}</g>`,
+hay:`<g><path d="M620 800Q640 590 840 580Q1040 590 1060 800Z" fill="#e6c35c"/><path d="M660 760q180 -150 360 0M690 700q150 -110 300 0" stroke="#c9a23c" stroke-width="8" fill="none"/>${Array.from({length:12},(_,i)=>`<path d="M${660+i*32} 800l${(i%3-1)*10} -${40+i%4*12}" stroke="#c9a23c" stroke-width="4"/>`).join('')}</g>`
+};
+/* stages: H = friend height; mode up|side */
+const ST=WORLDS.t.ST;
+const mark=w=>[...w].map(c=>c==='ت'?`<b>${c}</b>`:esc(c)).join('');
+
+/* ---------------- sound & voice ---------------- */
+let ac=null,tts=null;
+function audio(){try{const first=!ac;if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();if(first)setTimeout(preloadVO,0)}catch(e){}}
+function tone(f1,f2,d,v=.16,type='sine'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.08)}
+const plop=()=>tone(700,260,.15),chime=()=>{tone(660,990,.18,.12,'triangle');setTimeout(()=>tone(880,1320,.25,.1,'triangle'),140)};
+function arVoice(){try{const v=speechSynthesis.getVoices().filter(v=>/^ar/i.test(v.lang));return v.find(v=>/SA/i.test(v.lang))||v[0]||null}catch(e){return null}}
+function speak(text,slow){const k=LN[text]||VO[text];if(k&&!slow)return playClip(k).catch(()=>ttsSpeak(text,slow));return ttsSpeak(text,slow)}
+function ttsSpeak(text,slow){return new Promise(res=>{let d=false;const fin=()=>{if(!d){d=true;res()}};setTimeout(fin,1600+text.length*190);
+  const v=arVoice();
+  if('speechSynthesis' in window&&(v||!tts)){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);if(v)u.voice=v;u.lang=v?v.lang:'ar-SA';u.rate=slow?.7:.88;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(e){fin()}}
+  else if(tts){tts.speak(text,{rate:slow?.75:.9,language:'ar'}).then(fin,fin)}
+})}
+
+/* recorded model words (ElevenLabs voice via Halai); device voice is only the fallback */
+const VO=WORLDS.t.VO;
+const LN=WORLDS.t.LN;
+const vbuf={};
+async function voBuf(k){if(vbuf[k])return vbuf[k];const r=await fetch('audio/'+k+'.mp3');if(!r.ok)throw 0;const a=await r.arrayBuffer();
+  const b=await new Promise((ok,no)=>{const p=ac.decodeAudioData(a,ok,no);if(p&&p.then)p.then(ok,no)});vbuf[k]=b;return b}
+let cur=null;
+async function playClip(k){audio();if(!ac)throw 0;const b=await voBuf(k);try{speechSynthesis.cancel()}catch(e){}try{cur&&cur.stop()}catch(e){}
+  await new Promise(res=>{const s=ac.createBufferSource();cur=s;s.buffer=b;s.connect(ac.destination);s.onended=res;s.start();setTimeout(res,(b.duration+.4)*1000)})}
+async function sayWord(w){const k=VO[w];if(k){try{await playClip(k);return}catch(e){}}return ttsSpeak(w,1)}
+function preloadVO(){if(!ac)return;Object.values(VO).concat(Object.values(LN)).forEach(k=>voBuf(k).catch(()=>{}))}
+/* ---------------- header & berries ---------------- */
+function showB(){$('bn').textContent=S.berries}
+function addB(n,from){S.berries+=n;save();showB();const b=$('berries');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');burst(from)}
+function burst(el){const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};const x=r.left+r.width/2,y=r.top+r.height/2;const t=$('berries').getBoundingClientRect();
+  $('burst').innerHTML=Array.from({length:10},(_,i)=>`<i style="left:${x}px;top:${y}px;--x:${(t.left-x)+(i-5)*8}px;--y:${(t.top-y)}px;animation-delay:${i*40}ms"></i>`).join('');setTimeout(()=>$('burst').innerHTML='',1500)}
+
+/* ---------------- map ---------------- */
+const NODES=[[1020,640],[820,520],[560,600],[330,470],[560,330],[860,250],[1090,150]];
+function drawMap(){
+  const next=ST.findIndex(s=>!S.done.includes(s.id));
+  const trees=Array.from({length:26},(_,i)=>{const x=(i*157)%1240-20,y=120+((i*89)%560),s=.6+((i*37)%50)/100;return `<g transform="translate(${x},${y}) scale(${s})"><g class="sway" style="animation-delay:-${i%5}s"><rect x="-8" y="0" width="16" height="60" fill="#6b4329"/><path d="M0 -120L70 10H-70Z" fill="${i%3?'#2f7d3a':'#246b30'}"/><path d="M0 -150L52 -40H-52Z" fill="${i%3?'#3a9147':'#2f7d3a'}"/></g></g>`}).join('');
+  $('mapSvg').innerHTML=`
+  <rect width="1200" height="800" fill="#9fd98b"/>
+  <path d="M0 0H1200V160Q900 220 600 160T0 170Z" fill="#cdeec0"/>
+  ${trees}
+  ${BF(300,180,'#ffd36b','#ff9f43',0)}${BF(640,420,'#ff9bc4','#c2185b',7)}
+  <path d="M1180 760Q1050 700 1020 640T820 520T560 600T330 470T560 330T860 250T1100 150" stroke="#e9d3a4" stroke-width="54" fill="none" stroke-linecap="round" stroke-dasharray="0"/>
+  <path d="M1180 760Q1050 700 1020 640T820 520T560 600T330 470T560 330T860 250T1100 150" stroke="#f6e6c2" stroke-width="10" fill="none" stroke-dasharray="18 22"/>
+  <g transform="translate(110,230)"><rect x="-80" y="-40" width="160" height="70" rx="16" fill="#6b4329"/><text y="6" text-anchor="middle" font-size="26" fill="#fff" font-family="Baloo Bhaijaan 2,system-ui">عالم الدال</text><text y="26" text-anchor="middle" font-size="18" fill="#ffd36b" font-family="Baloo Bhaijaan 2,system-ui">قريباً</text></g>
+  <g transform="translate(140,690)"><path d="M-70 -30h140l-14 70h-112z" fill="#c68b4e"/><path d="M-76 -30h152" stroke="#8a5a2b" stroke-width="12" stroke-linecap="round"/><path d="M-50 -30q50 -70 100 0" stroke="#8a5a2b" stroke-width="8" fill="none"/>
+    ${ST.filter(x=>S.done.includes(x.id)).map((x,i)=>`<circle cx="${-48+i*19}" cy="-40" r="12" fill="${['#ffd36b','#ff7aa2','#ff9f43','#f3ead2','#7ec8e3','#e6b422'][i]}"/>`).join('')}
+    <rect x="-86" y="44" width="172" height="40" rx="20" fill="#1f4d2b"/><text y="72" text-anchor="middle" font-size="22" fill="#fff" font-family="Baloo Bhaijaan 2,system-ui">هدايا حمودي ${ST.filter(x=>S.done.includes(x.id)).length}/6</text></g>
+  ${(()=>{const [x,y]=NODES[6],open=next<0;return `<g class="node tap ${open?'':'locked'}" data-i="6" transform="translate(${x},${y})">${open&&!S.badge?'<circle class="pulse" r="86" fill="none" stroke="#fff36b" stroke-width="10"/>':''}<circle r="72" fill="${S.badge?'#fff6d6':open?'#fff':'#c9d8c9'}" stroke="${S.badge?'#c2185b':'#2f6b3a'}" stroke-width="7"/><g transform="translate(6,6) scale(1.1)" ${open?'':'opacity=".3"'}>${baby()}</g><rect x="-62" y="62" width="124" height="40" rx="20" fill="${S.badge?'#c2185b':'#1f4d2b'}"/><text y="90" text-anchor="middle" font-size="24" fill="#fff" font-family="Baloo Bhaijaan 2,system-ui">حفلة حمودي</text></g>`})()}
+  ${ST.map((s,i)=>{const [x,y]=NODES[i],done=S.done.includes(s.id),open=done||i===next,sc=s.H>220?.36:.44;
+    return `<g class="node tap ${open?'':'locked'}" data-i="${i}" transform="translate(${x},${y})">
+      ${i===next?'<circle class="pulse" r="86" fill="none" stroke="#fff36b" stroke-width="10"/>':''}
+      <circle r="72" fill="${done?'#fff6d6':open?'#fff':'#c9d8c9'}" stroke="${done?'#c2185b':'#2f6b3a'}" stroke-width="7"/>
+      <g transform="translate(${s.an==='gazelle'||s.an==='goat'?-14:0},${s.H*sc/2+4}) scale(${sc})" ${open?'':'opacity=".25"'}>${A[s.an]()}</g>
+      ${open?'':'<path d="M-14 -6v-10a14 14 0 0 1 28 0v10" stroke="#2f4a35" stroke-width="7" fill="none"/><rect x="-22" y="-8" width="44" height="34" rx="8" fill="#2f4a35"/>'}
+      <rect x="-56" y="62" width="112" height="40" rx="20" fill="${done?'#c2185b':'#1f4d2b'}"/>
+      <text y="90" text-anchor="middle" font-size="26" fill="#fff" font-family="Baloo Bhaijaan 2,system-ui">${s.name}</text>
+      ${done?'<circle cx="54" cy="-54" r="20" fill="#ffd36b"/><path d="M45 -54l7 7 12 -14" stroke="#1f4d2b" stroke-width="5" fill="none"/>':''}
+    </g>`}).join('')}
+  <g transform="translate(${next<0?1090:NODES[next][0]+110},${next<0?420:NODES[next][1]+90}) scale(.55)"><g class="bob">${lulwa(0,S.badge)}<rect class="toy" data-t="mlul" x="-60" y="-250" width="120" height="250" fill="transparent"/></g></g><g id="mfx" pointer-events="none"></g>
+  ${S.badge?'<g transform="translate(1090,432)"><rect x="-90" y="0" width="180" height="40" rx="20" fill="#c2185b"/><text y="28" text-anchor="middle" font-size="22" fill="#fff" font-family="Baloo Bhaijaan 2,system-ui">الأخت الكبيرة</text></g>':''}`;
+  $('mapSvg').querySelectorAll('.node').forEach(n=>n.addEventListener('click',()=>{const i=+n.dataset.i;if(n.classList.contains('locked')){plop();return}audio();i===6?party():play(i)}));
+}
+
+/* ---------------- stage ---------------- */
+let tok=0;
+const svg=$('stSvg');
+function hand(el,on){const h=$('hand');if(!on||!el){h.classList.remove('on');return}const r=el.getBoundingClientRect();h.style.left=(r.left+r.width/2)+'px';h.style.top=(r.top+r.height/2)+'px';h.classList.add('on')}
+function say(t){$('say').textContent=t||''}
+function card(w){const c=$('card');if(!w){c.classList.remove('on');return}c.innerHTML=mark(w);c.classList.add('on')}
+let againFn=null;
+function again(fn){againFn=fn;$('again').classList.toggle('on',!!fn)}
+$('again').addEventListener('click',()=>{audio();againFn&&againFn()});
+function tapOn(el,ring,prompt,my){return new Promise(res=>{
+  if(ring)ring.classList.add('on');let n=0;
+  const idle=setInterval(()=>{if(my!==tok){clearInterval(idle);return}n++;hand(el,1);if(n%2===0&&prompt)speak(prompt)},7000);
+  setTimeout(()=>{if(my===tok)hand(el,1)},2500);
+  const h=e=>{e.preventDefault();el.removeEventListener('click',h);clearInterval(idle);hand(null);if(ring)ring.classList.remove('on');audio();res()};
+  el.addEventListener('click',h);
+})}
+function buildStage(s){
+  const up=s.mode==='up',coverTop={basket:630,hill:560,bush:540,burrow:640,log:620,tree:900,hay:585}[s.cover];
+  const hid=up?`translate(0px,${coverTop-(690-s.H)+30}px)`:'translate(0px,0px)';
+  const flip=s.f?'scale(-1,1)':'scale(-1,1)';
+  svg.innerHTML=`
+  <defs><clipPath id="vb"><rect width="1200" height="800"/></clipPath><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9c9"/><stop offset="1" stop-color="#e9f8d8"/></linearGradient></defs>
+  <g clip-path="url(#vb)">
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  ${[80,260,1120,420,1000].map((x,i)=>`<g transform="translate(${x},${470-i%2*30}) scale(${1.1-i%3*.15})"><g class="sway" style="animation-delay:-${i}s"><rect x="-14" y="0" width="28" height="200" fill="#7a5a3f"/><path d="M0 -230L110 40H-110Z" fill="#8cc07a"/><path d="M0 -290L84 -80H-84Z" fill="#9dcd8a"/></g></g>`).join('')}
+  <rect y="640" width="1200" height="160" fill="#6fbd5c"/>
+  <path d="M0 650Q300 620 600 650T1200 640V700H0Z" fill="#7fcb69"/>
+  ${[[120,730],[330,770],[540,745],[1100,770]].map(([x,y],j)=>`<g transform="translate(${x},${y})"><g>${[0,72,144,216,288].map(a=>`<ellipse rx="7" ry="12" cy="-11" fill="${['#fff','#ffd6e5','#fff3b0','#e3f0ff'][j]}" transform="rotate(${a})"/>`).join('')}<circle r="7" fill="#ffd36b"/><circle class="toy" data-t="fl" r="34" fill="transparent"/></g></g>`).join('')}
+  ${BF(160,330,'#ffd36b','#ff9f43',3)}${BF(560,250,'#9fd3ff','#5b8def',10)}
+  <g transform="translate(250,700)"><g id="lulw" style="transform:translate(-420px,0px)"><g id="lulj"><g id="lul">${lulwa(0)}</g><rect class="toy" data-t="lul" x="-55" y="-245" width="110" height="245" fill="transparent"/></g>${WAVES}</g></g>
+  <g id="foods"></g>
+  <g transform="translate(840,690)"><g id="fr" class="fr" style="transform:${hid}"><g><g transform="${flip}">${A[s.an]()}</g><rect class="toy" data-t="fr" x="-75" y="-${s.H}" width="150" height="${s.H}" fill="transparent"/></g></g></g>
+  <g id="cover">${COVER[s.cover]}</g>
+  <rect class="ring" id="cRing" x="${s.cover==='tree'?740:620}" y="${s.cover==='tree'?300:coverTop-40}" width="${s.cover==='tree'?200:440}" height="${s.cover==='tree'?420:230}" rx="40"/>
+  <rect class="tap" id="cHit" x="${s.cover==='tree'?720:600}" y="${s.cover==='tree'?260:coverTop-60}" width="${s.cover==='tree'?240:480}" height="${s.cover==='tree'?500:800-coverTop+60}" fill="transparent"/>
+  <g id="fx" pointer-events="none"></g>
+  </g>`;
+  return {coverTop};
+}
+function friendTo(s,stepI,coverTop){
+  const fr=$('fr');const up=s.mode==='up';
+  if(stepI===3){fr.style.transform='translate(-330px,0px)';return}
+  if(up){const hidden=coverTop-(690-s.H)+30;const dy=[hidden,hidden-60,hidden-60-s.H*.4][stepI];fr.style.transform=`translate(0px,${dy}px)`}
+  else{fr.style.transform=`translate(${[0,-70,-120][stepI]}px,0px)`}
+}
+function lulTalk(on){const l=$('lul');if(l)l.classList.toggle('talk',!!on);const w=$('waves');if(w)w.classList.toggle('on',!!on)}
+async function walkLul(dx,ms){const w=$('lulw'),j=$('lulj');if(!w)return;j.classList.add('walk');w.style.transition=`transform ${ms}ms linear`;w.style.transform=`translate(${dx}px,0px)`;await wait(ms);j.classList.remove('walk')}
+async function modelWord(w,my){card(w);await sayWord(w);if(my!==tok)throw 0;lulTalk(1);again(()=>sayWord(w));await wait(S.quiet*1000);if(my!==tok)throw 0;lulTalk(0)}
+async function play(i){
+  const my=++tok;const s=ST[i];
+  $('map').classList.remove('on');$('stage').classList.add('on');$('title').textContent=s.name;
+  const {coverTop}=buildStage(s);card();say('');again(null);
+    try{
+    await walkLul(0,1300);if(my!==tok)return;
+    /* call the friend three times */
+    const calls=s.calls;
+    for(let k=0;k<3;k++){
+      say(calls[k]);await speak(calls[k]);if(my!==tok)return;
+      await modelWord(s.name,my);
+      {const tp=TP[s.id][0];say(tp);if(k===0)speak(tp)}
+      await tapOn($('cHit'),$('cRing'),'نادي'+(s.f?'ها':'ه')+': '+s.name,my);if(my!==tok)return;
+      again(null);card();say('');plop();addB(1,$('cHit'));anim($('cover'),'wig',1000);leaves(840,s.cover==='tree'?190:coverTop+30);friendTo(s,k+1,coverTop);await wait(900);if(my!==tok)return;
+    }
+    anim($('fr').firstElementChild,'reveal',700);chime();sparks(510,690-s.H/2,16);hearts(510,670-s.H,3);anim($('lulj'),'jump',1150);setTimeout(()=>{if(my===tok)$('fr').classList.add('happy')},700);say(s.out);await speak(s.out);if(my!==tok)return;
+    await wait(600);$('fr').classList.remove('happy');
+    /* second word twice */
+    for(let k=0;k<2;k++){
+      const lead=s.leads[k];say(lead);await speak(lead);if(my!==tok)return;
+      let target;
+      if(s.jump){target=$('cHit')}
+      else{$('foods').innerHTML=`<g id="fd" class="food tap" style="transform:translate(400px,360px);opacity:0;transition:transform .75s cubic-bezier(.3,1.5,.5,1),opacity .3s"><g class="bob"><g transform="scale(1.6)">${FOOD[s.w2]}</g></g><circle class="ring on" r="70" cy="-34"/></g>`;target=$('fd');target.querySelector('.ring').classList.remove('on');void target.getBoundingClientRect();target.style.opacity=1;target.style.transform='translate(400px,700px)';setTimeout(()=>{target.style.transition='';sparks(400,680,8,['#ffd36b','#fff'])},780);anim($('fr').firstElementChild,'hop1',520)}
+      await modelWord(s.w2,my);{const tp=TP[s.id][1];say(tp);if(k===0)speak(tp)}
+      await tapOn(target,s.jump?$('cRing'):target.querySelector('.ring'),'قولي: '+s.w2,my);if(my!==tok)return;
+      again(null);card();say('');addB(1,target);
+      const fr=$('fr');
+      if(s.jump){fr.style.transition='transform .45s ease-out';fr.style.transform='translate(-60px,-260px)';await wait(450);fr.style.transform='translate(160px,-40px)';await wait(450);fr.style.transform='translate(-330px,0px)';await wait(700);fr.style.transition=''}
+      else{target.style.transform='translate(560px,640px) scale(.3)';target.style.opacity=0;await wait(700)}
+      plop();if(s.jump){sparks(510,690,12)}else{anim(fr.firstElementChild,'munch',1250);sparks(510,690-s.H*.6,9,['#c68b4e','#e53935','#ffd36b'])}await wait(1250);hearts(510,660-s.H,2);fr.classList.add('happy');anim($('lulj'),'jump',600);await wait(1300);fr.classList.remove('happy');if(my!==tok)return;
+    }
+    /* friend joins */
+    if(!S.done.includes(s.id))S.done.push(s.id);addB(5,$('fr'));chime();confetti(36);hearts(380,440,3);anim($('lulj'),'jump',1150);$('fr').classList.add('happy');setTimeout(()=>{const f=$('fr');if(f)f.classList.remove('happy')},1400);
+    say(s.praise);await speak(s.praise);if(my!==tok)return;
+    const gl=`${s.name} ${s.f?'جابت':'جاب'} ${s.gift} لحمودي!`;say(gl);await speak(gl);if(my!==tok)return;
+    await wait(600);
+    const n=ST.filter(x=>S.done.includes(x.id)).length;
+    showMsg(`${s.name} ${s.f?'صارت صديقتك':'صار صديقك'}!`,`هدية لحمودي: ${s.gift}. سلّة حمودي فيها ${n} من 6. وعندك ${S.berries} حبّة توت.`,[['ارجعي للغابة','green',toMap],['متجر الهدايا','pink',()=>{toMap();openShop()}]]);
+  }catch(e){}
+}
+async function party(){
+  const my=++tok;
+  $('map').classList.remove('on');$('stage').classList.add('on');$('title').textContent='حفلة حمودي';card();say('');again(null);
+  const P=[[720,600],[805,572],[890,560],[975,560],[1060,572],[1140,600]];
+  svg.innerHTML=`<defs><clipPath id="vb"><rect width="1200" height="800"/></clipPath><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7b8"/><stop offset="1" stop-color="#e9f8d8"/></linearGradient></defs>
+  <g clip-path="url(#vb)"><rect width="1200" height="800" fill="url(#sky)"/>
+  ${[80,1120,240].map((x,i)=>`<g transform="translate(${x},${470-i*20})"><g class="sway" style="animation-delay:-${i*2}s"><rect x="-14" y="0" width="28" height="200" fill="#7a5a3f"/><path d="M0 -230L110 40H-110Z" fill="#8cc07a"/><path d="M0 -290L84 -80H-84Z" fill="#9dcd8a"/></g></g>`).join('')}
+  ${BF(420,300,'#ffd36b','#ff9f43',2)}${BF(700,220,'#ff9bc4','#c2185b',9)}
+  <path d="M0 120q150 -30 300 0M420 90q150 -30 300 0M840 120q150 -30 300 0" stroke="#ff7aa2" stroke-width="4" fill="none"/>
+  ${Array.from({length:18},(_,i)=>`<path d="M${30+i*66} ${105+Math.abs(9-i)%3*6}l14 26l14 -26z" fill="${['#ffd36b','#ff7aa2','#7ec8e3'][i%3]}"/>`).join('')}
+  <rect y="640" width="1200" height="160" fill="#6fbd5c"/>
+  <path d="M400 800L430 660Q780 470 1160 650L1190 800Z" fill="#5fae4f"/>
+  ${ST.map((f,i)=>{const [x,y]=P[i];return `<g transform="translate(${x},${y})"><g id="pf${i}" class="fr" style="transform:translate(0px,40px);opacity:0"><g transform="scale(-.5,.5)">${A[f.an]()}</g></g><circle class="ring" id="pr${i}" cy="-50" r="56"/><circle class="tap" id="ph${i}" cy="-50" r="72" fill="transparent"/></g>`}).join('')}
+  <g transform="translate(300,770) scale(.78)"><g id="lulj"><g id="lul">${lulwa(0)}</g></g></g>
+  <ellipse class="ring" id="armRing" cx="300" cy="680" rx="70" ry="60"/>
+  <rect class="tap" id="armHit" x="220" y="560" width="160" height="220" fill="transparent"/>
+  <g transform="translate(450,780) scale(.88)"><g id="mama" class="fr" style="transform:translate(900px,0px)"><g id="mamaw">${mama(1)}</g></g></g>
+  <g transform="translate(590,780) scale(.88)"><g id="baba" class="fr" style="transform:translate(900px,0px)"><g id="babaw">${baba()}</g></g></g>
+  <g id="fx" pointer-events="none"></g>
+  </g>`;
+  try{
+    await wait(500);
+    let t='كل أصحابك جايين لحفلة حمودي! ناديهم واحد واحد يطلعون فوق التلّ';say(t);await speak(t);if(my!==tok)return;
+    for(let i=0;i<ST.length;i++){
+      await modelWord(ST[i].name,my);say(TP_SPOT);if(i===0)speak(TP_SPOT);
+      await tapOn($('ph'+i),$('pr'+i),ST[i].name,my);if(my!==tok)return;
+      again(null);card();say('');plop();addB(1,$('ph'+i));const f=$('pf'+i);f.style.opacity=1;f.style.transform='translate(0px,0px)';sparks(P[i][0],P[i][1]-50,10);await wait(700);if(my!==tok)return;
+    }
+    chime();$('mamaw').classList.add('walk');$('babaw').classList.add('walk');$('mama').style.transform='translate(0px,0px)';$('baba').style.transform='translate(0px,0px)';await wait(1000);$('mamaw').classList.remove('walk');$('babaw').classList.remove('walk');hearts(520,470,2);await wait(400);if(my!==tok)return;
+    const L=[['ماما','كل هذولا جوا عشانك يا لولو؟'],['بابا','لأنك ناديتيهم بصبر وما استسلمتي'],['ماما','لولو صارت كبيرة وصبورة… تبين تشيلين حمودي؟']];
+    for(const [w,l] of L){say(w+': '+l);await speak(l);if(my!==tok)return;await wait(400)}
+    say(TP_ARMS);speak(TP_ARMS);
+    await tapOn($('armHit'),$('armRing'),'تبين تشيلين حمودي؟',my);if(my!==tok)return;
+    $('mama').innerHTML=mama(0);$('lul').innerHTML=lulwa(0,1);chime();addB(20,$('armHit'));anim($('lulj'),'jump',1150);confetti(50);hearts(300,560,3);
+    ST.forEach((_,i)=>{const f=$('pf'+i);f.classList.add('happy')});
+    say('بابا: يا حظ حمودي بأخته الكبيرة');await speak('يا حظ حمودي بأخته الكبيرة');if(my!==tok)return;
+    S.badge=true;save();await wait(1200);
+    showMsg('الأخت الكبيرة','لولوة شالت حمودي، وكل أصحاب الغابة صاروا أصحابها!',[['ارجعي للغابة','green',toMap]]);
+  }catch(e){}
+}
+function toMap(){tok++;try{speechSynthesis.cancel()}catch(e){}try{cur&&cur.stop()}catch(e){}hand(null);card();say('');again(null);$('stage').classList.remove('on');$('map').classList.add('on');$('title').textContent='غابة لولوة';drawMap();hideMsg()}
+$('back').addEventListener('click',toMap);
+svg.addEventListener('click',toyTap);$('mapSvg').addEventListener('click',toyTap);
+
+/* parent bonus: long press on the word card */
+let lp=0;const cardEl=$('card');
+cardEl.addEventListener('pointerdown',()=>{lp=setTimeout(()=>{addB(3,cardEl);chime();cardEl.classList.add('star');say('نطق جميل! ⭐ ٣ حبّات من بابا وماما');setTimeout(()=>cardEl.classList.remove('star'),1500)},800)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>cardEl.addEventListener(ev,()=>clearTimeout(lp)));
+
+/* ---------------- messages ---------------- */
+function showMsg(t,p,acts){$('msgT').textContent=t;$('msgP').textContent=p;$('msgA').innerHTML='';acts.forEach(([l,c,f])=>{const b=document.createElement('button');b.className='big '+c;b.textContent=l;b.onclick=()=>{hideMsg();f&&f()};$('msgA').appendChild(b)});$('msg').classList.add('on')}
+function hideMsg(){$('msg').classList.remove('on')}
+
+/* ---------------- shop ---------------- */
+function openShop(){
+  $('shopSub').textContent=`عندك ${S.berries} حبّة توت. اختاري هدية، وبابا وماما يجيبونها لك.`;
+  $('giftList').innerHTML=S.gifts.map((g,i)=>`<div class="gift"><h3>${esc(g.n)}</h3><div class="cost">${g.p} حبّة</div><button data-i="${i}" ${S.berries<g.p?'disabled':''}>${S.berries<g.p?'باقي '+(g.p-S.berries):'أبيها!'}</button></div>`).join('')||'<p>ما فيه هدايا بعد. بابا وماما يضيفونها.</p>';
+  $('giftList').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const g=S.gifts[+b.dataset.i];
+    showMsg(`تبين «${g.n}»؟`,`بتدفعين ${g.p} حبّة توت.`,[['إيه، أبيها','pink',()=>{S.berries-=g.p;S.reqs.unshift({n:g.n,p:g.p,t:new Date().toLocaleDateString('ar-SA-u-nu-latn'),d:0});save();showB();chime();closeShop();showMsg('رائع!',`قولي لبابا وماما: اخترت «${g.n}» 🎁`,[['تمام','green',null]])}],['لا، بعدين','light',null]])});
+  $('shop').classList.add('on')}
+function closeShop(){$('shop').classList.remove('on')}
+$('shopBtn').addEventListener('click',()=>{audio();openShop()});
+$('shopClose').addEventListener('click',closeShop);
+
+/* ---------------- parents ---------------- */
+let pt=0;const ttl=$('title');
+ttl.addEventListener('pointerdown',()=>{pt=setTimeout(openParents,2000)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>ttl.addEventListener(ev,()=>clearTimeout(pt)));
+function renderParents(){
+  $('reqList').innerHTML=S.reqs.length?S.reqs.map((r,i)=>`<div class="req ${r.d?'done':''}"><span><b>${esc(r.n)}</b> · ${r.p} حبّة · ${esc(r.t)}</span><button class="chip" data-r="${i}">${r.d?'تمّت ✓':'تمّ تحقيقها'}</button></div>`).join(''):'<p class="note">ما اختارت هدية بعد.</p>';
+  $('reqList').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=S.reqs[+b.dataset.r];r.d=!r.d;renderParents()});
+  $('giftEdit').innerHTML=S.gifts.map((g,i)=>`<div class="row"><input class="n" id="gn${i}" value="${esc(g.n)}" aria-label="اسم الهدية"><input class="p" id="gp${i}" type="number" inputmode="numeric" min="1" value="${g.p}" aria-label="السعر بالحبّات"><button class="del" data-g="${i}">حذف</button></div>`).join('');
+  $('giftEdit').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{readGifts();S.gifts.splice(+b.dataset.g,1);renderParents()});
+  $('quietRow').innerHTML=[3,5,7].map(q=>`<button class="chip" data-q="${q}" aria-pressed="${S.quiet===q}">${q} ثوانٍ</button>`).join('');
+  $('quietRow').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{S.quiet=+b.dataset.q;renderParents()});
+}
+function readGifts(){S.gifts=S.gifts.map((g,i)=>({n:($('gn'+i)?.value||g.n).trim()||g.n,p:Math.max(1,parseInt($('gp'+i)?.value)||g.p)}))}
+function openParents(){renderParents();$('bk').value='';$('parents').classList.add('on')}
+$('addGift').onclick=()=>{readGifts();S.gifts.push({n:'هدية',p:20});renderParents()};
+$('pSave').onclick=()=>{readGifts();save();$('parents').classList.remove('on');drawMap()};
+$('copyBk').onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('bk').value=code;try{await navigator.clipboard.writeText(code);$('copyBk').textContent='نُسخ ✓'}catch(e){$('bk').select();$('copyBk').textContent='انسخوه من المربع'}};
+$('restBk').onclick=()=>{try{const s=JSON.parse(decodeURIComponent(escape(atob($('bk').value.trim()))));if(typeof s.berries!=='number')throw 0;S=Object.assign(JSON.parse(JSON.stringify(DEF)),s);save();showB();renderParents();$('restBk').textContent='استُرجع ✓'}catch(e){$('restBk').textContent='الرمز غير صحيح'}};
+$('reset').onclick=()=>{if($('reset').dataset.c){S.berries=0;S.done=[];S.reqs=[];S.badge=false;save();showB();$('reset').textContent='تمّ المسح';delete $('reset').dataset.c;renderParents()}else{$('reset').dataset.c=1;$('reset').textContent='اضغطوا مرة ثانية للتأكيد'}};
+
+showB();drawMap();
+if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
+if(window.claude&&window.claude.use){window.claude.use('tts').then(t=>{tts=t}).catch(()=>{})}
+}
+</script>
+</body>
+</html>
