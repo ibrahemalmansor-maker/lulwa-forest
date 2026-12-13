@@ -43,6 +43,9 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #say:empty{opacity:0}
 #hand{position:fixed;z-index:4;width:70px;height:70px;pointer-events:none;display:none;transform:translate(-20%,-10%)}
 #hand.on{display:block;animation:poke 1s ease-in-out infinite}
+#hand.on.drag{animation:dragh 1.8s ease-in-out infinite}
+@keyframes dragh{0%,15%{transform:translate(-20%,-10%) scale(1)}25%{transform:translate(-20%,-10%) scale(.85)}75%,85%{transform:translate(calc(-20% + var(--dx)),calc(-10% + var(--dy))) scale(.85);opacity:1}100%{transform:translate(calc(-20% + var(--dx)),calc(-10% + var(--dy))) scale(1);opacity:0}}
+#fd{touch-action:none}
 @keyframes poke{50%{transform:translate(-20%,-10%) translate(-10px,-14px)}}
 #back{position:fixed;z-index:3;bottom:max(16px,env(safe-area-inset-bottom));left:14px}
 #again{position:fixed;z-index:3;bottom:max(16px,env(safe-area-inset-bottom));right:14px;background:var(--sun);display:none}
@@ -53,6 +56,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #lul.talk{animation:talkbob .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes talkbob{to{transform:scale(1.025,.975)}}
 .fr{transition:transform .9s cubic-bezier(.35,1.3,.5,1)}
 .fr.happy>g{animation:hop .45s ease-in-out 3}
+.fr.want>g{animation:hop .35s ease-in-out infinite}
 @keyframes hop{50%{transform:translateY(-34px)}}
 .food{transition:transform .7s ease-in,opacity .4s}
 .burst{position:fixed;inset:0;z-index:5;pointer-events:none}
@@ -204,7 +208,7 @@ function toyTap(e){const t=e.target.closest('.toy');if(!t)return;audio();const p
   else if(k==='fl'){anim(t.parentNode,'jump',1150);sparks(p.x,p.y,8,['#fff','#ffd36b','#ff9bc4']);tone(900,1300,.1,.08)}
   else if(k==='lul'){anim($('lulj'),'jump',1150);if($('lulp')&&!$('lulj').classList.contains('walk'))lpose('wave',1300);hearts(p.x,p.y-110,1);tone(600,900,.12,.1,'triangle')}
   else if(k==='mlul'){anim(t.parentNode,'jump',1150);tone(600,900,.12,.1,'triangle')}
-  else if(k==='fr'){anim($('fr').firstElementChild,'hop1',520);if($('frp'))fp('happy',900);hearts(p.x,p.y-70,2);tone(800,1250,.12,.1,'triangle')}}
+  else if(k==='fr'){anim($('fr').firstElementChild,'hop1',520);if($('frp'))fp('happy',900);if(CUR)cry(CUR);hearts(p.x,p.y-70,2);tone(800,1250,.12,.1,'triangle')}}
 const A={};
 const AN={cat:['tota',175],gazelle:['tala',245],rabbit:['tmor',225],squirrel:['tita',165],monkey:['timo',190],goat:['tamim',180]};
 function stack(keys,h,id){const im=keys.map((k,i)=>{const w=Math.round(h*AR[k]/600);return `<image data-p="${k.split('-')[1]||'base'}" href="art/${k}.webp" x="${-w/2}" y="${-h}" width="${w}" height="${h}"${i?' style="display:none"':''}/>`}).join('');return `<g class="br" style="animation-delay:-${(Math.random()*2.6).toFixed(2)}s"><g class="pz"${id?` id="${id}"`:''}>${im}</g></g>`}
@@ -228,7 +232,7 @@ const ST=WORLDS.t.ST;
 const mark=w=>[...w].map(c=>c==='ت'?`<b>${c}</b>`:esc(c)).join('');
 
 /* ---------------- sound & voice ---------------- */
-let ac=null,tts=null;
+let ac=null,tts=null,CUR=null;
 function audio(){try{const first=!ac;if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();if(first)setTimeout(preloadVO,0)}catch(e){}}
 function tone(f1,f2,d,v=.16,type='sine'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.08)}
 const plop=()=>tone(700,260,.15),chime=()=>{tone(660,990,.18,.12,'triangle');setTimeout(()=>tone(880,1320,.25,.1,'triangle'),140)};
@@ -249,8 +253,11 @@ async function voBuf(k){if(vbuf[k])return vbuf[k];const r=await fetch('audio/'+k
 let cur=null;
 async function playClip(k){audio();if(!ac)throw 0;const b=await voBuf(k);try{speechSynthesis.cancel()}catch(e){}try{cur&&cur.stop()}catch(e){}
   await new Promise(res=>{const s=ac.createBufferSource();cur=s;s.buffer=b;s.connect(ac.destination);s.onended=res;s.start();setTimeout(res,(b.duration+.4)*1000)})}
+const SFX={cat:'sfx-tota',gazelle:'sfx-tala',rabbit:'sfx-tmor',squirrel:'sfx-tita',monkey:'sfx-timo',goat:'sfx-tamim'};let sfxAt=0;
+async function sfx(k,v=.7){try{audio();if(!ac||!k)return;const b=await voBuf(k);const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=v;src.buffer=b;src.connect(g);g.connect(ac.destination);src.start()}catch(e){}}
+function cry(s,force){const t=Date.now();if(!force&&t-sfxAt<1500)return;sfxAt=t;sfx(SFX[s.an])}
 async function sayWord(w){const k=VO[w];if(k){try{await playClip(k);return}catch(e){}}return ttsSpeak(w,1)}
-function preloadVO(){if(!ac)return;Object.values(VO).concat(Object.values(LN)).forEach(k=>voBuf(k).catch(()=>{}))}
+function preloadVO(){if(!ac)return;Object.values(VO).concat(Object.values(LN),Object.values(SFX),['sfx-munch']).forEach(k=>voBuf(k).catch(()=>{}))}
 /* ---------------- header & berries ---------------- */
 function showB(){$('bn').textContent=S.berries}
 function addB(n,from){S.berries+=n;save();showB();const b=$('berries');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');burst(from)}
@@ -289,7 +296,7 @@ function drawMap(){
 /* ---------------- stage ---------------- */
 let tok=0;
 const svg=$('stSvg');
-function hand(el,on){const h=$('hand');if(!on||!el){h.classList.remove('on');return}const r=el.getBoundingClientRect();h.style.left=(r.left+r.width/2)+'px';h.style.top=(r.top+r.height/2)+'px';h.classList.add('on')}
+function hand(el,on,to){const h=$('hand');if(!on||!el){h.classList.remove('on','drag');return}const r=el.getBoundingClientRect();h.style.left=(r.left+r.width/2)+'px';h.style.top=(r.top+r.height/2)+'px';h.classList.toggle('drag',!!to);if(to){const q=to.getBoundingClientRect();h.style.setProperty('--dx',(q.left+q.width/2-r.left-r.width/2)+'px');h.style.setProperty('--dy',(q.top+q.height*.4-r.top-r.height/2)+'px')}h.classList.add('on')}
 function say(t){$('say').textContent=t||''}
 function card(w){const c=$('card');if(!w){c.classList.remove('on');return}c.innerHTML=mark(w);c.classList.add('on')}
 let againFn=null;
@@ -302,6 +309,23 @@ function tapOn(el,ring,prompt,my){return new Promise(res=>{
   const h=e=>{e.preventDefault();el.removeEventListener('click',h);clearInterval(idle);hand(null);if(ring)ring.classList.remove('on');audio();res()};
   el.addEventListener('click',h);
 })}
+/* food: drag it to the friend, or tap it and Lulwa carries it */
+function feedOn(el,ring,prompt,my,s){return new Promise(res=>{
+  const fr=$('fr');if(ring)ring.classList.add('on');let n=0;
+  const idle=setInterval(()=>{if(my!==tok){clearInterval(idle);return}n++;hand(el,1,fr);if(n%2===0&&prompt)speak(prompt)},7000);
+  setTimeout(()=>{if(my===tok)hand(el,1,fr)},2500);
+  const pt=e=>{const m=svg.getScreenCTM().inverse(),q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(m)};
+  let st=null,drag=false;const home='translate(400px,700px)';
+  const done=how=>{clearInterval(idle);hand(null);if(ring)ring.classList.remove('on');el.removeEventListener('pointerdown',dn);window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);audio();res(how)};
+  const dn=e=>{e.preventDefault();st=pt(e);drag=false;hand(null);window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)};
+  const mv=e=>{if(!st)return;const p=pt(e);if(!drag&&Math.hypot(p.x-st.x,p.y-st.y)>14){drag=true;el.style.transition='none';tone(500,700,.06,.08,'triangle')}
+    if(drag){el.style.transform=`translate(${p.x}px,${p.y+40}px) scale(1.1)`;const near=Math.hypot(p.x-510,p.y-(690-s.H*.5))<190;fr.classList.toggle('want',near)}};
+  const up=e=>{if(!st)return;const p=pt(e);st=null;window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);fr.classList.remove('want');
+    if(!drag){done('tap');return}
+    if(Math.hypot(p.x-510,p.y-(690-s.H*.5))<190){done('drag');return}
+    el.style.transition='transform .45s cubic-bezier(.3,1.5,.5,1)';el.style.transform=home;plop()};
+  el.addEventListener('pointerdown',dn);
+})}
 function buildStage(s){
   const up=s.mode==='up',coverTop={basket:655,hill:650,burrow:665,log:655,tree:900,hay:640}[s.cover];
   const hid=up?`translate(0px,${coverTop-(690-s.H)+30}px)`:'translate(0px,0px)';
@@ -313,11 +337,11 @@ function buildStage(s){
   ${[[120,730],[330,770],[540,745],[1100,770]].map(([x,y],j)=>`<g transform="translate(${x},${y})"><g>${[0,72,144,216,288].map(a=>`<ellipse rx="7" ry="12" cy="-11" fill="${['#fff','#ffd6e5','#fff3b0','#e3f0ff'][j]}" transform="rotate(${a})"/>`).join('')}<circle r="7" fill="#ffd36b"/><circle class="toy" data-t="fl" r="34" fill="transparent"/></g></g>`).join('')}
   ${BF(160,330,'#ffd36b','#ff9f43',3)}${BF(560,250,'#9fd3ff','#5b8def',10)}
   <g transform="translate(250,700)"><g id="lulw" style="transform:translate(-420px,0px)"><g id="lulj"><g id="lulf"><g id="lul">${lulwa(0,0,1)}</g></g><rect class="toy" data-t="lul" x="-55" y="-245" width="110" height="245" fill="transparent"/></g>${WAVES}</g></g>
-  <g id="foods"></g>
   <g transform="translate(840,690)"><g id="fr" class="fr" style="transform:${hid}"><g><g transform="${flip}">${A[s.an](1)}</g><rect class="toy" data-t="fr" x="-75" y="-${s.H}" width="150" height="${s.H}" fill="transparent"/></g></g></g>
   <g id="cover">${COVER[s.cover]}</g>
   <rect class="ring" id="cRing" x="${s.cover==='tree'?740:620}" y="${s.cover==='tree'?300:coverTop-40}" width="${s.cover==='tree'?200:440}" height="${s.cover==='tree'?420:230}" rx="40"/>
   <rect class="tap" id="cHit" x="${s.cover==='tree'?720:600}" y="${s.cover==='tree'?260:coverTop-60}" width="${s.cover==='tree'?240:480}" height="${s.cover==='tree'?500:800-coverTop+60}" fill="transparent"/>
+  <g id="foods"></g>
   <g id="fx" pointer-events="none"></g>
   </g>`;
   return {coverTop};
@@ -335,7 +359,7 @@ async function walkLul(dx,ms,keep){const w=$('lulw'),j=$('lulj');if(!w)return;co
   j.classList.add('walk');w.style.transition=`transform ${ms}ms linear`;w.style.transform=`translate(${dx}px,0px)`;await wait(ms);j.classList.remove('walk');if(cyc)clearInterval(cyc);if(f)f.setAttribute('transform','');if(!keep)setPose($('lulp'),'base')}
 async function modelWord(w,my){card(w);await sayWord(w);if(my!==tok)throw 0;lulTalk(1);again(()=>sayWord(w));await wait(S.quiet*1000);if(my!==tok)throw 0;lulTalk(0)}
 async function play(i){
-  const my=++tok;const s=ST[i];
+  const my=++tok;const s=ST[i];CUR=s;
   $('map').classList.remove('on');$('stage').classList.add('on');$('title').textContent=s.name;
   const {coverTop}=buildStage(s);card();say('');again(null);
     try{
@@ -352,7 +376,7 @@ async function play(i){
       lpose('knock',750);anim($('lulj'),'knock',700);knockSnd();await wait(300);plop();addB(1,$('cHit'));anim($('cover'),'wig',1000);leaves(840,s.cover==='tree'?190:coverTop+30);await wait(450);
       await walkLul(0,900);if(my!==tok)return;friendTo(s,k+1,coverTop);await wait(900);if(my!==tok)return;
     }
-    anim($('fr').firstElementChild,'reveal',700);chime();sparks(510,690-s.H/2,16);hearts(510,670-s.H,3);anim($('lulj'),'jump',1150);lpose('cheer',1300);fp('happy',2200);setTimeout(()=>{if(my===tok)$('fr').classList.add('happy')},700);say(s.out);await speak(s.out);if(my!==tok)return;
+    anim($('fr').firstElementChild,'reveal',700);chime();cry(s,1);sparks(510,690-s.H/2,16);hearts(510,670-s.H,3);anim($('lulj'),'jump',1150);lpose('cheer',1300);fp('happy',2200);setTimeout(()=>{if(my===tok)$('fr').classList.add('happy')},700);say(s.out);await speak(s.out);if(my!==tok)return;
     await wait(600);$('fr').classList.remove('happy');
     /* second word twice */
     for(let k=0;k<2;k++){
@@ -361,18 +385,19 @@ async function play(i){
       if(s.jump){target=$('cHit')}
       else{$('foods').innerHTML=`<g id="fd" class="food tap" style="transform:translate(400px,360px);opacity:0;transition:transform .75s cubic-bezier(.3,1.5,.5,1),opacity .3s"><g class="bob"><g transform="scale(1.6)">${FOOD[s.w2]}</g></g><circle class="ring on" r="70" cy="-34"/></g>`;target=$('fd');target.querySelector('.ring').classList.remove('on');void target.getBoundingClientRect();target.style.opacity=1;target.style.transform='translate(400px,700px)';setTimeout(()=>{target.style.transition='';sparks(400,680,8,['#ffd36b','#fff'])},780);anim($('fr').firstElementChild,'hop1',520)}
       await modelWord(s.w2,my);{const tp=TP[s.id][1];say(tp);if(k===0)speak(tp)}
-      await tapOn(target,s.jump?$('cRing'):target.querySelector('.ring'),'قولي: '+s.w2,my);if(my!==tok)return;
+      const how=s.jump?(await tapOn(target,$('cRing'),'قولي: '+s.w2,my),'tap'):await feedOn(target,target.querySelector('.ring'),'قولي: '+s.w2,my,s);if(my!==tok)return;
       again(null);card();say('');addB(1,target);
       const fr=$('fr');
-      if(s.jump){fp('eat',1600);fr.style.transition='transform .45s ease-out';fr.style.transform='translate(-60px,-260px)';await wait(450);fr.style.transform='translate(160px,-40px)';await wait(450);fr.style.transform='translate(-330px,0px)';await wait(700);fr.style.transition=''}
+      if(s.jump){fp('eat',1600);cry(s,1);fr.style.transition='transform .45s ease-out';fr.style.transform='translate(-60px,-260px)';await wait(450);fr.style.transform='translate(160px,-40px)';await wait(450);fr.style.transform='translate(-330px,0px)';await wait(700);fr.style.transition=''}
+      else if(how==='drag'){target.style.transition='transform .35s ease-in,opacity .35s';target.style.transform=`translate(505px,${690-s.H*.55}px) scale(.3)`;target.style.opacity=0;lpose('cheer',900);anim($('lulj'),'jump',600);await wait(360)}
       else{await walkLul(90,500);if(my!==tok)return;
         target.style.transition='transform .3s ease-out';target.style.transform='translate(372px,592px) scale(.62)';lpose('carry');await wait(320);
         target.style.transition='transform .4s linear';target.style.transform='translate(407px,592px) scale(.62)';await walkLul(125,400,1);if(my!==tok)return;
         target.style.transition='transform .45s ease-in,opacity .45s';target.style.transform=`translate(505px,${690-s.H*.55}px) scale(.3)`;target.style.opacity=0;lpose('base');await wait(460)}
-      plop();if(s.jump){sparks(510,690,12)}else{fp('eat',1250);anim(fr.firstElementChild,'munch',1250);sparks(510,690-s.H*.6,9,['#c68b4e','#e53935','#ffd36b'])}await wait(1250);hearts(510,660-s.H,2);fp('happy',1300);fr.classList.add('happy');anim($('lulj'),'jump',600);lpose('cheer',900);await wait(1300);fr.classList.remove('happy');if(my!==tok)return;if(!s.jump){await walkLul(0,600);if(my!==tok)return}
+      plop();if(s.jump){sparks(510,690,12)}else{fp('eat',1250);sfx('sfx-munch',.8);anim(fr.firstElementChild,'munch',1250);sparks(510,690-s.H*.6,9,['#c68b4e','#e53935','#ffd36b'])}await wait(1250);hearts(510,660-s.H,2);fp('happy',1300);fr.classList.add('happy');anim($('lulj'),'jump',600);lpose('cheer',900);await wait(1300);fr.classList.remove('happy');if(my!==tok)return;if(!s.jump){await walkLul(0,600);if(my!==tok)return}
     }
     /* friend joins */
-    if(!S.done.includes(s.id))S.done.push(s.id);addB(5,$('fr'));chime();confetti(36);hearts(380,440,3);anim($('lulj'),'jump',1150);lpose('cheer',1400);fp('happy',1400);$('fr').classList.add('happy');setTimeout(()=>{const f=$('fr');if(f)f.classList.remove('happy')},1400);
+    if(!S.done.includes(s.id))S.done.push(s.id);addB(5,$('fr'));chime();confetti(36);hearts(380,440,3);anim($('lulj'),'jump',1150);lpose('cheer',1400);fp('happy',1400);cry(s,1);$('fr').classList.add('happy');setTimeout(()=>{const f=$('fr');if(f)f.classList.remove('happy')},1400);
     say(s.praise);await speak(s.praise);if(my!==tok)return;
     const gl=`${s.name} ${s.f?'جابت':'جاب'} ${s.gift} لحمودي!`;say(gl);await speak(gl);if(my!==tok)return;
     await wait(600);
